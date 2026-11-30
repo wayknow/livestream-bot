@@ -127,9 +127,27 @@ def _fallback_output(facts: Dict) -> str:
     parts = ["家人们，是不是还在纠结怎么选？", f"今天说说{product}。"]
     if points:
         parts.append(f"它的卖点是{points}。")
-    parts.append("价格以直播间为准。")
+    price = facts.get("price")
+    original_price = facts.get("original_price")
+    promotion = (facts.get("promotion") or [None])[0]
+    if price is not None and original_price is not None:
+        parts.append(f"平时{original_price:g}元，直播间{price:g}元。")
+    elif price is not None:
+        parts.append(f"直播间{price:g}元。")
+    elif promotion:
+        parts.append(f"直播间{promotion}。")
+    else:
+        parts.append("价格以直播间为准。")
+    stock = facts.get("stock")
+    if stock is not None:
+        parts.append(f"最后{stock}{facts.get('stock_unit') or '单'}。")
     parts.append("想要的扣1，赶紧下单！")
     return "".join(parts)
+
+
+def _complete_sentence_prefix(text: str) -> str:
+    """Drop an unfinished trailing sentence after a repetition cut."""
+    return "".join(re.findall(r"[^。！？!?]+[。！？!?]", text)).strip()
 
 
 def repair_output(text: str, facts: Dict) -> str:
@@ -150,15 +168,14 @@ def repair_output(text: str, facts: Dict) -> str:
     repaired = "\n".join(safe_lines).strip()
     repetition = find_repetition(repaired)
     if repetition:
-        repaired = repaired[: repetition["start"]].strip()
-        if repaired and repaired[-1] not in "。！？!?":
-            repaired += "。"
+        repaired = _complete_sentence_prefix(repaired[: repetition["start"]].strip())
     product = facts.get("product") or "这款产品"
-    has_product_evidence = (product in repaired) or any(
+    has_selling_evidence = any(
         _match_selling_point(str(item), repaired)
         for item in (facts.get("selling_points") or [])
     )
-    if not repaired:
+    has_product_evidence = product in repaired or has_selling_evidence
+    if not repaired or not has_selling_evidence:
         repaired = _fallback_output(facts)
     elif not has_product_evidence:
         repaired = f"今天说说{product}。" + repaired

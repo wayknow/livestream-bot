@@ -4,7 +4,7 @@
 
 **硬件要求**：24GB Mac Mini（Apple Silicon）<br>
 **正式评估**：Qwen2.5 六个模型 + Qwen3.5-4B/9B；当前协议 v3.2<br>
-**当前最好**：`Qwen3.5-4B + SFT-v4 + guard-r1` **8/8**（v3.2，seed 0，幻觉 0，单条 30/30）；重复退化有检测与兜底，但模板化和人工听感仍需评审
+**当前最好**：`Qwen3.5-4B + SFT-v4 + guard-r1` **8/8**（v3.2，seed 0，幻觉 0）；旧 benchmark 单条 30/30，冻结未见集单条 37/40，SFT-v5 未通过替换门槛
 
 > **审计说明**：旧版“KTO 8/8 指标达标”的结论已撤销。旧 KTO/IPO 权重与基座逐元素一致，旧评估数字由多次报告拼接而成。v3.2 又修正了 `现货/手慢无/断货/限时福利` 等泛化事实 claim 的漏检，因此早期的 0 幻觉数字不能直接引用。当前结论只来自同一 benchmark、同一 prompt 版本、同一生成参数的报告。最新结果见 [V32_RESULTS.md](eval_results/V32_RESULTS.md)，SFT-v4 历史结果见 [V3_SFT_V4_RESULTS.md](eval_results/V3_SFT_V4_RESULTS.md)。
 
@@ -18,7 +18,7 @@
 | DPO 3B LoRA | ✅ | 已训练并融合；v2 4/9，幻觉率 0.036 为全组最低 |
 | KTO 3B | ✅ | 已用 TRL 重训并融合；v2 4/9 |
 | IPO 3B | ✅ | 已用 TRL 重训并融合；v2 4/9 |
-| Qwen3.5-4B | ✅ | v3.2 基线 7/8；SFT-v4 8/8（幻觉 0.044/0.033，两个 seed）；加 `guard-r1` 后 8/8、幻觉 0、单条 30/30 |
+| Qwen3.5-4B | ✅ | v3.2 基线 7/8；SFT-v4 + guard-r1 旧集 30/30、未见集 37/40；SFT-v5 未通过替换门槛 |
 | Qwen3.5-9B | ✅ | v3.2 基线 7/8；旧 guard 后幻觉 0，但情绪 2.490，仍 7/8 |
 | 统一评估 v3.2 | ✅ | 泛化库存/促销 claim + 事实护栏 + 95% CI + 单条达标率 + 多样性诊断 |
 
@@ -35,13 +35,17 @@ livestream-bot/
 ├── REPORT.md
 ├── config.yaml
 ├── config_qwen35_sft.yaml   # Qwen3.5-4B SFT-v4 LoRA 配置
+├── config_qwen35_sft_v5.yaml
+├── human_review/            # 隐藏模型编号的盲评包与评分表
 ├── data/
 │   ├── train.jsonl          # 170 条 SFT 训练集
 │   ├── valid.jsonl          # 30 条 SFT 验证集
 │   ├── dpo.jsonl            # 100 条偏好对
 │   ├── gold_scripts.jsonl   # 10 条人工 gold 话术
 │   ├── sft_v4/              # 600 train + 120 valid，事实一致、产品级切分
-│   └── benchmark_prompts.jsonl
+│   ├── sft_v5/              # 更丰富句式；未通过替换门槛
+│   ├── benchmark_prompts.jsonl
+│   └── benchmark_unseen_prompts.jsonl  # 40 个冻结未见产品
 ├── scripts/
 │   ├── generate_data.py
 │   ├── dpo_train.py
@@ -54,11 +58,16 @@ livestream-bot/
 │   ├── test_eval_metrics.py # 指标回归测试
 │   ├── test_fact_guard.py   # 护栏回归测试
 │   ├── build_sft_v4.py      # 构造 SFT-v4
+│   ├── build_sft_v5.py      # 构造 SFT-v5
+│   ├── build_unseen_benchmark.py
+│   ├── build_human_review.py
 │   ├── train_qwen35_sft.sh
+│   ├── train_qwen35_sft_v5.sh
 │   ├── eval_qwen35_pair.sh  # base / SFT 同协议对比
 │   ├── report_eval.py       # CI、单条达标率、多样性报告
 │   ├── rescore_v3.py        # 旧 v2 输出离线重算
 │   ├── rescore_v32.py       # 现有 v3 输出按 v3.2 离线重算
+│   ├── test_datasets.py
 │   ├── run_eval_all.sh
 │   └── train_preferences.sh
 ├── adapters/
@@ -125,6 +134,12 @@ SEED=0 SAMPLES=30 MAX_TOKENS=300 STRICT_FACTS=1 bash scripts/eval_qwen35_pair.sh
 python scripts/report_eval.py \
   eval_results/eval_v3_qwen3.5-4b-sft-v32-r1-guard-s0_*.json
 
+# 冻结未见产品集，并在其上比较 SFT-v4 / SFT-v5
+python scripts/build_unseen_benchmark.py
+python scripts/report_eval.py \
+  eval_results/eval_v3_qwen3.5-4b-sft-v4-unseen-v1-s0_*.json \
+  eval_results/eval_v3_qwen3.5-4b-sft-v5-unseen-v1-s0_*.json
+
 # 对已有 v3 输出做 v3.2 离线重算（不重新生成）
 python scripts/rescore_v32.py
 ```
@@ -157,12 +172,13 @@ python scripts/rescore_v32.py
 | Qwen3.5-9B base + guard | 7/8 | 0.759 ✅ | 0.000 ✅ | 幻觉解决，但情绪 2.490、输出过长 |
 | Qwen2.5 六个模型 | 4/8 | — | — | 历史 v2/v3 结果，未按 v3.2 重跑 |
 
-详细数字、护栏触发次数、450-token 实验和 caveat 见 [eval_results/V32_RESULTS.md](eval_results/V32_RESULTS.md)。结论：**SFT-v4 + guard-r1 在 v3.2 下为 8/8，但输出仍模板化（句级唯一率 45.1%、两两相似度 0.617）；旧 B023 的 500 字重复可被新逻辑识别并修复，回放从 97 次重复截断为 27 字安全短句，不能仅凭 8/8 宣称生产可用。**
+详细数字、护栏触发次数、450-token 实验和 caveat 见 [eval_results/V32_RESULTS.md](eval_results/V32_RESULTS.md)。未见产品与 SFT-v5 结果见 [eval_results/UNSEEN_RESULTS.md](eval_results/UNSEEN_RESULTS.md)。结论：**SFT-v4 + guard-r1 仍是当前方案；未见集自动 8/8 但单条只有 37/40，且出现“投影仪怕直播声太吵”这类产品贴合错误。SFT-v5 相似度更低但单条降到 29/40，暂不替换。**
 
 ## 文档
 
 - [评估协议 v3.2](eval_results/V3_PROTOCOL.md)
 - [最新结果与事实护栏](eval_results/V32_RESULTS.md)
+- [未见产品泛化与 SFT-v5](eval_results/UNSEEN_RESULTS.md)
 - [审计与修复记录](AUDIT.md)
 - [产品描述与数据格式](PRODUCT.md)
 - [开发状态](STATUS.md)

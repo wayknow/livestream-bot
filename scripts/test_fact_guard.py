@@ -94,6 +94,27 @@ class FactGuardTests(unittest.TestCase):
         self.assertIn("下单", repaired)
         self.assertLess(len(repaired), 160)
 
+    def test_repair_drops_unfinished_fragment_when_prefix_has_no_selling_point(self):
+        prompt = "产品：内衣；卖点：无钢圈、聚拢、透气；时长：1分钟"
+        facts = parse_prompt_facts(prompt)
+        text = "今天简单聊聊内衣。有没有姐妹们最怕" + "宝妈们最怕" * 30
+        repaired = repair_output(text, facts)
+        self.assertIsNone(find_repetition(repaired))
+        self.assertNotIn("有没有姐妹", repaired)
+        self.assertIn("内衣", repaired)
+        self.assertIn("无钢圈", repaired)
+        self.assertIn("聚拢", repaired)
+        self.assertIn("透气", repaired)
+        self.assertIn("下单", repaired)
+
+    def test_fallback_keeps_provided_price_and_stock(self):
+        prompt = "产品：面膜；卖点：补水；价格：59元；原价：99元；最后10单"
+        facts = parse_prompt_facts(prompt)
+        repaired = repair_output("有没有姐妹最怕" + "宝妈们最怕" * 30, facts)
+        self.assertIn("59元", repaired)
+        self.assertIn("99元", repaired)
+        self.assertIn("最后10单", repaired)
+
     def test_generate_guarded_retries_then_accepts_safe_output(self):
         prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"
         outputs = iter([
