@@ -1072,6 +1072,12 @@ class LiveStreamEvaluator:
                 "bad_claim_samples": sum(
                     1 for item in guard_meta if item.get("bad_claim_count", 0) > 0
                 ),
+                "repetition_samples": sum(
+                    1 for item in guard_meta if item.get("repetition_detected")
+                ),
+                "repaired_repetition": sum(
+                    1 for item in guard_meta if item.get("repaired_repetition")
+                ),
             }
         return report
 
@@ -1227,6 +1233,9 @@ def create_mlx_generator(
                 "attempts": meta["attempts"],
                 "repaired": meta["repaired"],
                 "bad_claim_count": len(meta.get("bad_claims") or []),
+                "repetition_detected": meta.get("repetition_detected", False),
+                "repaired_repetition": meta.get("repaired_repetition", False),
+                "repetition_count": (meta.get("repetition") or {}).get("count", 0),
             }
         )
         return text

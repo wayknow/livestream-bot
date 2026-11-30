@@ -447,7 +447,7 @@ v3.1 的 0 幻觉被高估：claim 规则漏掉了 `现货`、`手慢无`、`手
 
 - v3.2 把泛化库存/促销表达纳入 claim；库存已给数量时，`断货/售罄/没货/缺货` 判 contradicted。
 - 新增 `scripts/fact_guard.py`：事实卡、生成后校验、一次反馈重试、必要时删句修复。
-- `--strict-facts` 使用 `livestream-v3.2-guard`，报告记录 `guard_summary`（retried / repaired / bad_claim_samples）。
+- 当时 `--strict-facts` 使用 `livestream-v3.2-guard`，报告记录 `guard_summary`（retried / repaired / bad_claim_samples）；该版本后由 `livestream-v3.2-guard-r1` 取代。
 - `data/gold_scripts.jsonl` 去掉未提供的“专属优惠”，gold 在 v3.2 下仍 8/8。
 
 ### 结果
@@ -466,5 +466,30 @@ v3.1 的 0 幻觉被高估：claim 规则漏掉了 `现货`、`手慢无`、`手
 
 ---
 
+## 2026-11-30 guard-r1：重复退化检测与修复
+
+### 问题
+
+旧 `livestream-v3.2-guard` 的 B023 输出 502 字、只有 2 句，在“有没有姐妹们最怕”后连续复读“宝妈们最怕”。聚合仍为 8/8，因为另外 29 条正常，说明只看目标命中数会漏掉单条生成塌缩。
+
+### 修复
+
+- system/user prompt 增加“不连续重复同一短语或句式”的约束。
+- `find_repetition()` 在去标点/空白后的文本中检测长片段连续重复，记录短语、次数、跨度、占比和原文位置。
+- `feedback_prompt()` 可同时反馈事实 claim 和重复问题，触发一次重生成。
+- 两次生成仍重复时，`repair_output()` 从重复起点截断并补行动指令；若修复后仍有 claim 或重复，使用只含事实卡内容的安全兜底。
+- 报告 `guard_summary` 新增 `repetition_samples`、`repaired_repetition`；逐样本新增 `repetition_detected`、`repetition_count`。
+- 回归测试新增重复检测、自然复用不误报、截断修复、重试路径、持续重复修复和反馈提示断言。
+
+### 验证
+
+- `test_fact_guard.py` 14 条、`test_eval_metrics.py` 44 条全部通过。
+- 4B SFT-v4 + guard-r1 同协议重跑 30 条：8/8，结构 `0.978`，幻觉 `0.000`，情绪 `4.900`，单条 8/8 为 30/30。
+- 本轮重复检测未触发（`repetition_samples=0`），不能写成实际拦截；新版 prompt 下该 seed 没再生成旧 B023 的退化文本。
+- 回放旧 B023：识别“们最怕宝妈”重复 97 次、覆盖 485 字，截断后为 27 字安全短句，保留产品与行动指令。
+- 新版仍然模板化：句级唯一率 45.1%，两两相似度 0.617，需要继续做未见产品测试和人工听感评审。
+
+---
+
 **最后更新**：2026-11-30
-**项目状态**：Qwen3.5-4B SFT-v4 在 v3.2 下仍为 8/8；4B/9B base 的硬伤是事实幻觉。下一步做重复退化护栏、数据多样性和人工听感评审。
+**项目状态**：Qwen3.5-4B SFT-v4 + guard-r1 在 v3.2 下为 8/8、幻觉 0；4B/9B base 的硬伤是事实幻觉。下一步做未见产品测试、数据多样性和人工听感评审。

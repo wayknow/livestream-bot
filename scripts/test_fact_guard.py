@@ -13,6 +13,8 @@ from fact_guard import (  # noqa: E402
     GUARD_SYSTEM_PROMPT,
     build_fact_card,
     build_guarded_user_prompt,
+    feedback_prompt,
+    find_repetition,
     generate_guarded,
     repair_output,
 )
@@ -66,6 +68,32 @@ class FactGuardTests(unittest.TestCase):
         self.assertNotIn("绝对", repaired)
         self.assertIn("下单", repaired)
 
+    def test_find_repetition_detects_degeneration(self):
+        text = "这款充电宝主打快充。有没有姐妹们最怕" + "宝妈们最怕" * 30 + "赶紧下单！"
+        repetition = find_repetition(text)
+        self.assertIsNotNone(repetition)
+        self.assertIn("宝妈", repetition["phrase"])
+        self.assertGreaterEqual(repetition["count"], 3)
+        self.assertGreaterEqual(repetition["span"], 40)
+
+    def test_find_repetition_ignores_natural_repeated_address(self):
+        text = (
+            "家人们看过来，这款面膜主打补水。姐妹们，敷完很舒服。"
+            "家人们，价格以直播间为准。喜欢的姐妹赶紧下单，听懂的扣1。"
+        )
+        self.assertIsNone(find_repetition(text))
+
+    def test_repair_truncates_repetition_and_keeps_call_to_action(self):
+        prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"
+        facts = parse_prompt_facts(prompt)
+        text = "这款口红主打显白、不拔干。有没有姐妹们最怕" + "宝妈们最怕" * 30 + "赶紧下单！"
+        repaired = repair_output(text, facts)
+        self.assertIsNone(find_repetition(repaired))
+        self.assertIn("口红", repaired)
+        self.assertIn("显白", repaired)
+        self.assertIn("下单", repaired)
+        self.assertLess(len(repaired), 160)
+
     def test_generate_guarded_retries_then_accepts_safe_output(self):
         prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"
         outputs = iter([
@@ -76,6 +104,39 @@ class FactGuardTests(unittest.TestCase):
         self.assertNotIn("库存不多", text)
         self.assertEqual(meta["attempts"], 2)
         self.assertFalse(meta["repaired"])
+
+    def test_generate_guarded_retries_after_repetition(self):
+        prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"
+        outputs = iter([
+            "这款口红显白、不拔干。有没有姐妹们最怕" + "宝妈们最怕" * 30 + "赶紧下单！",
+            "这支口红显白、不拔干，想要的扣1，赶紧下单！",
+        ])
+        text, meta = generate_guarded(lambda _: next(outputs), prompt)
+        self.assertEqual(meta["attempts"], 2)
+        self.assertFalse(meta["repaired"])
+        self.assertTrue(meta["repetition_detected"])
+        self.assertFalse(meta["repaired_repetition"])
+        self.assertIsNone(find_repetition(text))
+
+    def test_generate_guarded_repairs_persistent_repetition(self):
+        prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"
+        repetitive = "这款口红主打显白、不拔干。有没有姐妹们最怕" + "宝妈们最怕" * 30 + "赶紧下单！"
+        text, meta = generate_guarded(lambda _: repetitive, prompt, max_attempts=2)
+        self.assertTrue(meta["repaired"])
+        self.assertTrue(meta["repetition_detected"])
+        self.assertTrue(meta["repaired_repetition"])
+        self.assertIn("宝妈", meta["repetition"]["phrase"])
+        self.assertIsNone(find_repetition(text))
+        self.assertIn("口红", text)
+        self.assertIn("下单", text)
+
+    def test_feedback_prompt_reports_repetition(self):
+        repetition = find_repetition("有没有姐妹们最怕" + "宝妈们最怕" * 30)
+        self.assertIsNotNone(repetition)
+        prompt = feedback_prompt("原始要求", [], repetition)
+        self.assertIn(repetition["phrase"], prompt)
+        self.assertIn(str(repetition["count"]), prompt)
+        self.assertIn("不要连续复读", prompt)
 
     def test_generate_guarded_repairs_after_repeated_failure(self):
         prompt = "产品：口红；卖点：显白；时长：1分钟"

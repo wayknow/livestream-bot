@@ -22,8 +22,9 @@ v3.2 修正了 v3.1 的 claim 漏检：`现货`、`手慢无`、`断货`、`抢�
 - `eval_v3_qwen3.5-4b-base-v32-s0-guard_20261130_174521.json`
 - `eval_v3_qwen3.5-4b-sft-v32-s0-guard_20261130_175330.json`
 - `eval_v3_qwen3.5-9b-base-v32-guard-s0_20261130_182905.json`
+- `eval_v3_qwen3.5-4b-sft-v32-r1-guard-s0_20261130_184319.json`
 
-只比较 `metric_version`、`prompt_version`、`benchmark_sha256` 和 `generation_params` 都相同的报告。`livestream-v3` 与 `livestream-v3.2-guard` 不能混比。
+只比较 `metric_version`、`prompt_version`、`benchmark_sha256` 和 `generation_params` 都相同的报告。`livestream-v3`、`livestream-v3.2-guard` 与 `livestream-v3.2-guard-r1` 不能混比。
 
 ## 历史结果
 
