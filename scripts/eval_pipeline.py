@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Livestream script evaluation pipeline, protocol v3.
+"""Livestream script evaluation pipeline, protocol v3.2.
 
-v3 keeps the v2 generation contract and adds fact/style separation:
+v3.2 keeps the v2 generation contract and adds fact/style separation:
 - one frozen system prompt for every model and every sample;
 - interaction density is the fraction of sentences containing an interactive
   cue, bounded to [0, 1];
@@ -14,6 +14,16 @@ v3 keeps the v2 generation contract and adds fact/style separation:
 - fluency is explicitly reported as rule-based unless --judge-model is given;
 - reports carry metric_version, prompt_version, git commit and model paths so
   numbers from different runs cannot be mixed silently.
+
+v3.1 fixes three scoring issues found in the 9B baseline audit:
+- pain/solution recognition accepts common spoken expressions and provided
+  selling points instead of a narrow list of template phrases;
+- script duration is no longer treated as evidence for a sale countdown;
+- digit-by-digit Chinese numbers such as "三零小时" canonicalize to 30 hours.
+
+v3.2 closes a guardrail blind spot: generic scarcity/promotion phrases such as
+"现货", "手慢无", "断货", "福利" and "限时" are factual claims too. They are
+unsupported when the prompt provides no stock/promotion fact.
 """
 
 from __future__ import annotations
@@ -36,7 +46,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BENCHMARK_PATH = PROJECT_ROOT / "data" / "benchmark_prompts.jsonl"
 EVAL_RESULTS_DIR = PROJECT_ROOT / "eval_results"
 
-METRIC_VERSION = "3.0"
+METRIC_VERSION = "3.2"
 PROMPT_VERSION = "livestream-v3"
 
 SYSTEM_PROMPT = """你是一位抖音直播带货话术专家。你的风格特征：
@@ -58,8 +68,25 @@ SPOKEN_WORDS = [
 ]
 
 STRUCTURE_PATTERNS = {
-    "痛点场景": r"有没有发现|是不是|最怕|烦恼|困扰|痛点|崩溃|尴尬|难看|不舒服|问题",
-    "解决方案": r"解决|帮你|这款|这个产品|采用|配方|设计|技术|材质|成分|可以",
+    "痛点场景": (
+        r"有没有发现|是不是|最怕|怕啥|怕什么|烦恼|困扰|痛点|崩溃|尴尬|难看|不舒服|"
+        r"(?<!没)问题|显脏|没气色|烦人|揪心|累手|难做|洒一身|太吵|噪音|发烫|"
+        r"睡不着|睡不著|勒得慌|勒肚子|怕热|渴得慌|喝凉水|刷不干净|受罪|发黄|"
+        r"乱到|找不到|斑驳|卡粉|粘头发|油光|闷出汗|闷热|晒黑|饿得慌|辣哭|"
+        r"心就碎|太累|太重|累断腰|占地方|不干净|不放心|不安全|不省心|不方便|"
+        r"不好用|不够|不持久|掉色|褪色|起皮|干痒|卡纹|闷痘|糊眼睛|红屁屁|"
+        r"起球|变形|送烟酒|显老|显黑|饿肚子|没灵魂|胀肚|太甜|乱糟糟|"
+        r"没地方放|渴不渴|口渴|黏糊糊|难受|泛红|红没红|费妈|手酸|很烦|"
+        r"刺耳|吵到|脸垮|松垮|法令纹|细纹|皱纹"
+    ),
+    "解决方案": (
+        r"解决|帮你|这款|这个产品|采用|配方|设计|技术|材质|成分|可以|"
+        r"防漏|防摔|降噪|保温|保湿|补水|显白|提亮|控油|清爽|不油腻|不拔干|"
+        r"不卡粉|不侧漏|瞬吸|超薄|轻便|可折叠|避震|速干|弹力|显瘦|透气|"
+        r"亲肤|纯棉|静音|定时|氛围灯|除菌|亮白|增艳|声波震动|热插拔|续航|"
+        r"快充|大容量|独立包装|蒸煮一体|易清洗|无添加|低卡|饱腹|高蛋白|活菌|"
+        r"0蔗糖|不锈钢|UPF50|SPF50|玻色因|玻尿酸|氨基酸|烟酰胺|视黄醇|高腰"
+    ),
     "价格锚定": r"原价|平时|专柜|日常价|直播间|到手价|只要|仅需|优惠|划算|性价比",
     "限时福利": r"最后|限量|库存|卖完|补货|倒计时|前(?:\d+|<COUNT>)单|仅剩",
     "行动指令": r"下单|拍|抢|冲|链接|购物车|赶紧|立刻|马上",
@@ -119,8 +146,22 @@ QUALITATIVE_CLAIM_PATTERNS = {
     "guarantee": re.compile(r"保证|根治|永久|无效退款"),
 }
 
-GENERIC_STOCK_CLAIMS = re.compile(r"库存(?:不多|告急|紧张|有限)|最后(?:一波|一批)|卖完(?:就)?(?:没了|补不到)", re.I)
+GENERIC_STOCK_SCARCITY_CLAIMS = re.compile(
+    r"库存(?:不多|告急|紧张|有限|见底|没了)|最后(?:一波|一批)|"
+    r"抢完(?:就)?(?:没了|没啦)?|抢不到|卖完(?:就)?(?:没了|补不到)?|"
+    r"卖光|卖爆|手慢(?:无|了|真的会|拍大腿|就没了)?",
+    re.I,
+)
+GENERIC_STOCK_UNAVAILABLE_CLAIMS = re.compile(r"断货|售罄|没货|缺货", re.I)
+GENERIC_STOCK_DELIST_CLAIMS = re.compile(r"下架", re.I)
+GENERIC_STOCK_AVAILABILITY_CLAIMS = re.compile(r"现货", re.I)
+GENERIC_STOCK_REPLENISH_CLAIMS = re.compile(r"补货", re.I)
 VAGUE_PRICE_CLAIMS = re.compile(r"两位数|一杯奶茶钱|白菜价|骨折价", re.I)
+GENERIC_PROMOTION_CLAIMS = re.compile(
+    r"限时|倒计时|秒杀|抢购|优惠|福利|折扣|半价|立减|满减|赠品|"
+    r"买\d+送\d+|截止|恢复原价|特价|优惠券",
+    re.I,
+)
 
 CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 CN_UNITS = {"十": 10, "百": 100, "千": 1000, "万": 10000, "亿": 100000000}
@@ -137,10 +178,29 @@ STYLE_ALIASES = [
     (r"独立装", "装"),
     (r"颜值爆表|颜值拉满", "颜值高"),
     (r"不黏腻|不黏|清爽", "不油腻"),
-    (r"无线充电不耽误|无线充", "无线充电兼容"),
+    (r"无线充电不耽误|无线充(?!电兼容)", "无线充电兼容"),
     (r"主动降噪", "降噪"),
     (r"超强|很强", "强"),
 ]
+
+SELLING_POINT_SYNONYMS = {
+    "显白": ("提亮", "肤色亮", "白一个度"),
+    "不拔干": ("不干燥", "滋润", "水润"),
+    "急救补水": ("补水", "水润"),
+    "饱腹感强": ("饱腹", "顶饱", "扛饿"),
+    "每日1袋": ("每天1袋", "一天1袋"),
+    "10袋": ("10大袋", "十袋"),
+    "母婴适用": ("母婴也能", "母婴都能", "母婴可用", "母婴放心"),
+    "亲肤": ("贴身穿", "穿着舒服", "柔软", "软得像云朵", "上身软"),
+    "316不锈钢": ("316食品级钢", "食品级钢"),
+    "易清洗": ("清洗超简单", "好清洗"),
+    "便携": ("能折叠", "折叠"),
+    "轻便": ("轻得像没带", "很轻", "轻巧"),
+    "防摔": ("不怕摔", "怎么摔都不怕", "摔不坏"),
+    "料足": ("料超级足", "料很足"),
+    "3分钟速食": ("3分钟就能开吃", "3分钟开吃"),
+    "防漏": ("不漏", "不漏水"),
+}
 
 TARGETS = {
     "interactive_sentence_ratio": {"label": "互动句占比", "lower": 0.30, "upper": 0.60},
@@ -212,6 +272,11 @@ def _clean_generation(text: str) -> str:
 
 
 def _chinese_to_arabic(value: str) -> int:
+    # ASR/model output often spells numbers digit by digit ("三零小时" = 30h).
+    # Without this branch the normal unit parser keeps only the last digit.
+    if value and all(char in CN_DIGITS for char in value):
+        return int("".join(str(CN_DIGITS[char]) for char in value))
+
     total = 0
     section = 0
     number = 0
@@ -269,6 +334,16 @@ def _match_selling_point(point: str, text: str) -> bool:
     if len(point_text) < 2 or not body:
         return False
 
+    for synonym in SELLING_POINT_SYNONYMS.get(point_text, ()):
+        if _canonicalize_text(synonym) in body:
+            return True
+
+    # Numeric specs often appear in a different word order, e.g.
+    # "续航30小时" -> "续航长达三十天" or "持妆12小时" -> "持妆整整12小时".
+    non_numeric = re.sub(r"\d+(?:\.\d+)?(?:mah|ml|h|min|s|d|元|%|种|袋|抽|盒|l|w)?", "", point_text)
+    if point_numbers and any(token in body for token in re.findall(r"[\u4e00-\u9fff]{2,}", non_numeric)):
+        return True
+
     best = 0.0
     max_window = min(len(body), len(point_text) + 6)
     min_window = max(1, len(point_text) - 2)
@@ -280,6 +355,22 @@ def _match_selling_point(point: str, text: str) -> bool:
             if best >= 0.78:
                 return True
     return False
+
+
+def _claim_fact_text(prompt: str, facts: Dict) -> str:
+    """Build the fact index without treating script duration as a sale deadline."""
+    prompt_without_duration = re.sub(
+        r"(?:^|[；;])\s*时长(?:要求)?\s*[：:][^；;]*",
+        "",
+        prompt,
+    )
+    return "；".join(
+        [
+            prompt_without_duration,
+            "、".join(str(item) for item in facts.get("selling_points") or []),
+            "、".join(str(item) for item in facts.get("promotion") or []),
+        ]
+    )
 
 
 def _extract_numeric_pairs(text: str) -> set[Tuple[str, str]]:
@@ -342,7 +433,8 @@ def parse_prompt_facts(prompt: str, structured: Optional[Dict] = None) -> Dict:
         facts["stock_unit"] = stock_match.group("unit")
 
     facts["promotion"] = re.findall(
-        rf"限时[^；;，,]*|买\d+送\d+|半价|优惠|最后\d+(?:{STOCK_UNIT_PATTERN})",
+        rf"限时[^；;，,]*|买\d+送\d+|半价|优惠|最后\d+(?:{STOCK_UNIT_PATTERN})|"
+        rf"倒计时\d+(?:秒|分钟|小时|s|min|h)",
         prompt,
     )
     if structured:
@@ -367,14 +459,7 @@ def parse_prompt_facts(prompt: str, structured: Optional[Dict] = None) -> Dict:
     if isinstance(facts["promotion"], str):
         facts["promotion"] = [facts["promotion"]]
 
-    fact_text = "；".join(
-        [
-            prompt,
-            "、".join(str(item) for item in facts["selling_points"]),
-            str(facts["duration"] or ""),
-            "、".join(str(item) for item in facts["promotion"]),
-        ]
-    )
+    fact_text = _claim_fact_text(prompt, facts)
     facts["_canonical_prompt"] = _canonicalize_text(fact_text)
     facts["_number_pairs"] = _extract_numeric_pairs(fact_text)
     if facts["price"] is not None:
@@ -435,6 +520,15 @@ def _is_interaction_number(text: str, start: int, end: int, number: str, unit: s
         return True
     if unit in STOCK_UNITS and STOCK_CONTEXT.search(context):
         return False
+    # "给家人买一个" is a purchase action, not a stock/spec claim. Only treat
+    # it as stock when an explicit stock marker immediately precedes the number.
+    if (
+        unit in STOCK_UNITS
+        and re.search(r"(?:买|拍|下单|给)[^，。！？!?]{0,4}$", prefix)
+        and not STOCK_LABEL_RE.search(prefix)
+        and not re.search(r"买[^，。！？!?]{0,8}送", context)
+    ):
+        return True
     if unit == "元" or PRICE_LABEL_RE.search(prefix) or PRICE_CONTEXT.search(context):
         return False
     if unit in {"个", "款", "种", "件"} and re.search(
@@ -512,11 +606,25 @@ def extract_claims(text: str, facts: Optional[Dict] = None) -> List[Dict]:
             seen.add(key)
             claims.append({"kind": "price", "value": "vague", "unit": "", "surface": match.group(0), "context": match.group(0)})
 
-    for match in GENERIC_STOCK_CLAIMS.finditer(text):
-        key = ("stock", "generic", "")
+    generic_stock_patterns = {
+        "generic": GENERIC_STOCK_SCARCITY_CLAIMS,
+        "unavailable": GENERIC_STOCK_UNAVAILABLE_CLAIMS,
+        "delisted": GENERIC_STOCK_DELIST_CLAIMS,
+        "in_stock": GENERIC_STOCK_AVAILABILITY_CLAIMS,
+        "replenishment": GENERIC_STOCK_REPLENISH_CLAIMS,
+    }
+    for value, pattern in generic_stock_patterns.items():
+        for match in pattern.finditer(text):
+            key = ("stock", value, "")
+            if key not in seen:
+                seen.add(key)
+                claims.append({"kind": "stock", "value": value, "unit": "", "surface": match.group(0), "context": match.group(0)})
+
+    for match in GENERIC_PROMOTION_CLAIMS.finditer(text):
+        key = ("promotion", "generic", "")
         if key not in seen:
             seen.add(key)
-            claims.append({"kind": "stock", "value": "generic", "unit": "", "surface": match.group(0), "context": match.group(0)})
+            claims.append({"kind": "promotion", "value": "generic", "unit": "", "surface": match.group(0), "context": match.group(0)})
 
     for kind, pattern in QUALITATIVE_CLAIM_PATTERNS.items():
         for match in pattern.finditer(canonical):
@@ -561,14 +669,35 @@ def verify_claims(text: str, facts: Dict) -> Dict:
                 status, reason = "contradicted", "price_mismatch"
         elif kind == "stock":
             stock = facts.get("stock")
-            if stock is None:
-                reason = "stock_not_provided"
-            elif value == "generic":
+            surface = _canonicalize_text(claim["surface"])
+            in_prompt = surface in facts.get("_canonical_prompt", "")
+            if value == "unavailable" and in_prompt:
+                status, reason = "supported", "claim_in_prompt"
+            elif value == "unavailable" and stock is not None and int(stock) > 0:
+                status, reason = "contradicted", "stock_unavailable_conflict"
+            elif value in {"delisted", "replenishment"} and in_prompt:
+                status, reason = "supported", "claim_in_prompt"
+            elif value == "generic" and stock is not None:
                 status, reason = "supported", "stock_is_available"
+            elif value in {"generic", "in_stock"} and in_prompt:
+                status, reason = "supported", "claim_in_prompt"
+            elif value == "in_stock" and stock is not None:
+                status, reason = "supported", "stock_is_available"
+            elif value in {"unavailable", "delisted", "replenishment"}:
+                reason = "stock_claim_not_supported"
+            elif stock is None:
+                reason = "stock_not_provided"
             elif int(float(value)) == int(stock):
                 status, reason = "supported", "stock_matches"
             else:
                 status, reason = "contradicted", "stock_mismatch"
+        elif kind == "promotion" and value == "generic":
+            if facts.get("promotion"):
+                status, reason = "supported", "promotion_is_available"
+            elif _canonicalize_text(claim["surface"]) in facts.get("_canonical_prompt", ""):
+                status, reason = "supported", "claim_in_prompt"
+            else:
+                reason = "promotion_not_provided"
         elif kind in {"spec", "promotion"}:
             unit = claim["unit"]
             if (value, unit) in pair_index or (not unit and value in number_index):
@@ -701,9 +830,21 @@ class LiveStreamEvaluator:
             name: re.search(pattern, structure_text)
             for name, pattern in STRUCTURE_PATTERNS.items()
         }
+        selling_points = facts.get("selling_points") or []
+        selling_point_hits = [
+            point for point in selling_points if _match_selling_point(point, text)
+        ]
+        structure_hits = {
+            name: match is not None for name, match in structure_matches.items()
+        }
+        # A provided selling point is itself evidence of the solution beat. This
+        # avoids forcing the model to say "这款/采用/配方" to get credit.
+        if not structure_hits["解决方案"] and selling_point_hits:
+            structure_hits["解决方案"] = True
+
         required_components = required_structure_components(facts)
-        required_hits = [name for name in required_components if structure_matches.get(name)]
-        structure_missing = [name for name in required_components if not structure_matches.get(name)]
+        required_hits = [name for name in required_components if structure_hits.get(name)]
+        structure_missing = [name for name in required_components if not structure_hits.get(name)]
         structure_coverage = round(len(required_hits) / max(len(required_components), 1), 3)
         structure_score = round(5.0 * structure_coverage, 1)
         found_components = [
@@ -719,9 +860,7 @@ class LiveStreamEvaluator:
         else:
             structure_order = 0.0
 
-        selling_points = facts.get("selling_points") or []
-        covered = sum(1 for point in selling_points if _match_selling_point(point, text))
-        selling_coverage = round(covered / max(len(selling_points), 1), 3)
+        selling_coverage = round(len(selling_point_hits) / max(len(selling_points), 1), 3)
 
         claim_metrics = verify_claims(text, facts)
 
@@ -856,11 +995,16 @@ class LiveStreamEvaluator:
         adapter_path: str | None = None,
         judge_model: str | None = None,
         generation_params: Dict | None = None,
+        system_prompt: str | None = None,
+        prompt_version: str | None = None,
     ) -> Dict:
         benchmark = self.benchmark[:num_samples] if num_samples else self.benchmark
         print(f"\n{'=' * 60}")
         print(f"开始评估: {model_name}")
-        print(f"测试集大小: {len(benchmark)} 条 | metric={METRIC_VERSION} prompt={PROMPT_VERSION}")
+        print(
+            f"测试集大小: {len(benchmark)} 条 | metric={METRIC_VERSION} "
+            f"prompt={prompt_version or PROMPT_VERSION}"
+        )
         print(f"{'=' * 60}\n")
 
         results = []
@@ -898,12 +1042,12 @@ class LiveStreamEvaluator:
             for key in TARGETS
             if key in aggregated and "mean" in aggregated[key]
         }
-        return {
+        report = {
             "model_name": model_name,
             "timestamp": datetime.now().isoformat(),
             "metric_version": METRIC_VERSION,
-            "prompt_version": PROMPT_VERSION,
-            "system_prompt": SYSTEM_PROMPT,
+            "prompt_version": prompt_version or PROMPT_VERSION,
+            "system_prompt": system_prompt or SYSTEM_PROMPT,
             "model_path": model_path,
             "adapter_path": adapter_path,
             "judge_model": judge_model,
@@ -918,6 +1062,18 @@ class LiveStreamEvaluator:
             "sample_results": results,
             "aggregated": aggregated,
         }
+        guard_meta = getattr(generate_func, "guard_meta", None)
+        if guard_meta is not None:
+            report["guard_meta"] = guard_meta
+            report["guard_summary"] = {
+                "samples": len(guard_meta),
+                "retried": sum(1 for item in guard_meta if item.get("attempts", 1) > 1),
+                "repaired": sum(1 for item in guard_meta if item.get("repaired")),
+                "bad_claim_samples": sum(
+                    1 for item in guard_meta if item.get("bad_claim_count", 0) > 0
+                ),
+            }
+        return report
 
     def _aggregate_metrics(self, results: List[Dict]) -> Dict:
         all_metrics = [result["metrics"] for result in results]
@@ -1018,20 +1174,30 @@ def create_mlx_generator(
     top_p: float = 0.9,
     max_tokens: int = 300,
     seed: int | None = None,
+    strict_facts: bool = False,
 ):
     """Load an MLX model once and return a prompt -> text function."""
     import mlx.core as mx
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_sampler
 
+    guard = None
+    if strict_facts:
+        import fact_guard
+
+        guard = fact_guard
+        system_prompt = fact_guard.GUARD_SYSTEM_PROMPT
+    else:
+        system_prompt = SYSTEM_PROMPT
+
     if seed is not None:
         mx.random.seed(seed)
     model, tokenizer = load(model_path, adapter_path=adapter_path)
     sampler = make_sampler(temp=temp, top_p=top_p)
 
-    def generate_text(prompt: str) -> str:
+    def generate_raw(prompt: str) -> str:
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
         ]
         full_prompt = tokenizer.apply_chat_template(
@@ -1050,6 +1216,24 @@ def create_mlx_generator(
         )
         return _clean_generation(output)
 
+    def generate_text(prompt: str) -> str:
+        if guard is None:
+            return generate_raw(prompt)
+        facts = parse_prompt_facts(prompt)
+        text, meta = guard.generate_guarded(generate_raw, prompt, facts=facts)
+        generate_text.guard_meta.append(
+            {
+                "prompt": prompt,
+                "attempts": meta["attempts"],
+                "repaired": meta["repaired"],
+                "bad_claim_count": len(meta.get("bad_claims") or []),
+            }
+        )
+        return text
+
+    if guard is not None:
+        generate_text.guard_meta = []
+
     return generate_text
 
 
@@ -1067,6 +1251,11 @@ def main() -> int:
     parser.add_argument("--temp", type=float, default=0.7)
     parser.add_argument("--top-p", type=float, default=0.9)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--strict-facts",
+        action="store_true",
+        help="使用结构化事实卡、claim 校验和一次反馈重生成",
+    )
     args = parser.parse_args()
 
     evaluator = LiveStreamEvaluator(args.benchmark) if args.benchmark else LiveStreamEvaluator()
@@ -1088,7 +1277,27 @@ def main() -> int:
         top_p=args.top_p,
         max_tokens=args.max_tokens,
         seed=args.seed,
+        strict_facts=args.strict_facts,
     )
+
+    report_system_prompt = SYSTEM_PROMPT
+    report_prompt_version = PROMPT_VERSION
+    if args.strict_facts:
+        from fact_guard import GUARD_PROMPT_VERSION, GUARD_SYSTEM_PROMPT
+
+        report_system_prompt = GUARD_SYSTEM_PROMPT
+        report_prompt_version = GUARD_PROMPT_VERSION
+
+    generation_params = {
+        "max_tokens": args.max_tokens,
+        "temp": args.temp,
+        "top_p": args.top_p,
+        "seed": args.seed,
+        "enable_thinking": False,
+    }
+    if args.strict_facts:
+        generation_params["strict_facts"] = True
+
     report = evaluator.evaluate_model(
         generate_func,
         model_name=args.name,
@@ -1096,13 +1305,9 @@ def main() -> int:
         model_path=args.model,
         adapter_path=args.adapter,
         judge_model=args.judge_model,
-        generation_params={
-            "max_tokens": args.max_tokens,
-            "temp": args.temp,
-            "top_p": args.top_p,
-            "seed": args.seed,
-            "enable_thinking": False,
-        },
+        generation_params=generation_params,
+        system_prompt=report_system_prompt,
+        prompt_version=report_prompt_version,
     )
 
     print(f"\n{'=' * 60}")

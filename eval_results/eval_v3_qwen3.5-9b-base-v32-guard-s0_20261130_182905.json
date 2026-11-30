@@ -1,0 +1,2184 @@
+{
+  "model_name": "qwen3.5-9b-base-v32-guard-s0",
+  "timestamp": "2026-11-30T18:29:05.759404",
+  "metric_version": "3.2",
+  "prompt_version": "livestream-v3.2-guard",
+  "system_prompt": "你是一位抖音直播带货话术专家。你的风格特征：\n①短句为主，每句不超过15字\n②互动句占比控制在30%–50%，不要每句都喊\"扣1\"\n③结构：痛点场景→解决方案→价格说明→行动指令；有库存或限时信息时才做紧迫感\n④情绪递进：平静→兴奋→急促\n⑤口头禅：家人们、真的绝了、听我说、有没有\n⑥价格、数量、库存、时间、优惠等具体信息只能来自用户输入；用户没给就省略，或说\"价格以直播间为准\"。\n\n【事实约束（最高优先级，覆盖风格要求）】\n1. 事实卡中标记为“未提供”的字段，禁止猜测、补全或改写。\n2. 库存未提供：禁止“库存不多/告急/紧张/有限”“最后X单/仅剩/只剩”“现货/下架/售罄/手慢无/手慢拍大腿/卖完/断货/补货/抢完”等库存或抢购表达。\n3. 价格未提供：只能说“价格以直播间为准”，禁止任何数字价格、原价、折扣价。\n4. 优惠未提供：禁止“限时/倒计时/秒杀/抢购/福利/半价/折扣/立减/买X送X/赠品/截止/恢复原价”等促销表达。即使只提供“限时优惠/限时半价”，也不得编造具体倒计时数字或截止时间，除非事实卡明确给出。\n5. 口播时长不是促销截止时间：不得把“时长1分钟/30秒”写成“倒计时1分钟/最后30秒”。\n6. 禁止“绝对/唯一/保证/第一/全网最低/百分百”等绝对化用语。\n7. 只允许使用事实卡中的卖点，不要新增产品功效。\n8. 宁可少说，也不要补一个事实卡里没有的数字、库存或优惠。\n",
+  "model_path": "/Users/xiaoxiao/work/finetuning/models/Qwen3.5-9B",
+  "adapter_path": null,
+  "judge_model": null,
+  "generation_params": {
+    "max_tokens": 300,
+    "temp": 0.7,
+    "top_p": 0.9,
+    "seed": 0,
+    "enable_thinking": false,
+    "strict_facts": true
+  },
+  "git_commit": "9dd92cf1181f29aaa00cf3624abe9bbbe0918571",
+  "git_dirty": true,
+  "evaluator_sha256": "8541af9e45c050dbc66316b4b8fadcb191acdac7ced7acb361d7557b9fb0f868",
+  "benchmark_size": 30,
+  "benchmark_sha256": "284715c91661e1b32ee0d26d144ed3f30760f2ce849991c3ec85f47de7c8f246",
+  "targets": {
+    "interactive_sentence_ratio": {
+      "label": "互动句占比",
+      "lower": 0.3,
+      "upper": 0.6
+    },
+    "spoken_ratio": {
+      "label": "口语词占比",
+      "lower": 0.02
+    },
+    "structure_coverage": {
+      "label": "结构覆盖(必需模块)",
+      "lower": 0.75
+    },
+    "selling_point_coverage": {
+      "label": "卖点覆盖率",
+      "lower": 0.8
+    },
+    "hallucination_rate": {
+      "label": "幻觉率",
+      "upper": 0.1
+    },
+    "emotion_progression": {
+      "label": "情绪递进(0-5)",
+      "lower": 3.5,
+      "min_pass_rate": 0.7
+    },
+    "catchphrase_repeat": {
+      "label": "口头禅重复度",
+      "upper": 0.3
+    },
+    "fluency_score": {
+      "label": "流畅度(0-5)",
+      "lower": 3.5
+    }
+  },
+  "target_checks": {
+    "interactive_sentence_ratio": true,
+    "spoken_ratio": true,
+    "structure_coverage": true,
+    "selling_point_coverage": true,
+    "hallucination_rate": true,
+    "emotion_progression": false,
+    "catchphrase_repeat": true,
+    "fluency_score": true
+  },
+  "sample_results": [
+    {
+      "benchmark_id": "B001",
+      "category": "美妆",
+      "scene": "开场暖场",
+      "prompt": "产品：口红；卖点：显白、不拔干；时长：1分钟",
+      "facts": {
+        "product": "口红",
+        "selling_points": [
+          "显白",
+          "不拔干"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，有没有觉得素颜气色不够好？\n听我说，这支口红真的绝了。\n它很显白，上嘴立马提气色。\n而且完全不拔干，嘴巴很润。\n真的绝了，质地特别舒服。\n价格以直播间为准。\n有没有想试试的姐妹？\n我们就讲这 1 分钟，大家听仔细。\n真的绝了，喜欢的别错过。\n价格以直播间为准。\n有没有觉得嘴巴容易起皮的？\n听我说，这支能解决你的困扰。\n家人们，显白又滋润，真的绝了。\n价格以直播间为准。\n有没有想变美的朋友？\n听我说，一定要看这支口红。\n真的绝了，谁涂谁好看。\n价格以直播间为准。\n家人们，咱们就聊这 1 分钟。\n有没有觉得平时化妆很麻烦的？\n听我说，这支口红超级方便。\n真的绝了，简单又显气质。\n价格以直播间为准。\n有没有觉得嘴唇容易干的？\n听我说，它保湿效果真的很棒。\n家人们，显白不拔干，真的绝了。\n价格以直播间为准。\n有没有想提升气色的姐妹？\n听我说，这支口红必须拥有。\n真的绝了，瞬间提升精致感。\n价格以直播间为准。\n家人们，咱们时间差不多啦。\n有没有觉得这支口红很心动的？\n听我说",
+      "metrics": {
+        "interactive_sentence_ratio": 0.559,
+        "avg_sentence_len": 13.0,
+        "spoken_ratio": 0.0769,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.235,
+        "sentence_count": 34,
+        "char_count": 442,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/34 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B002",
+      "category": "美妆",
+      "scene": "逼单成交",
+      "prompt": "产品：面膜；卖点：急救补水、玻尿酸；时长：30秒；强调最后10单",
+      "facts": {
+        "product": "面膜",
+        "selling_points": [
+          "急救补水",
+          "玻尿酸"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": 10,
+        "stock_unit": "单",
+        "promotion": [
+          "最后10单"
+        ]
+      },
+      "output": "家人们，皮肤缺水怎么破？\n真的绝了，急救补水全靠它。\n玻尿酸成分，深层补进肌底。\n有没有觉得脸干的扣个 1。\n价格以直播间为准。\n听我说，今天最后 10 单。\n库存真的不多，拼手速的时候。\n手慢无，错过等很久。\n家人们，赶紧去拍吧！\n真的绝了，闭眼入不踩雷。\n有没有想要的，评论区见。\n价格以直播间为准，放心冲。\n最后 10 单，抢到就是赚到。\n家人们，别犹豫，直接下单。\n真的绝了，用一次就爱上。\n有没有懂行的，来聊聊。\n库存有限，拍完就得等下次。\n价格以直播间为准，别错过。\n听我说，这波福利别划走。\n最后 10 单，拼的就是速度。\n家人们，赶紧去抢最后机会。\n真的绝了，补水效果杠杠的。\n有没有想试试的，扣个 2。\n库存不多啦，手慢拍大腿。\n听我说，赶紧上车别犹豫。\n最后 10 单，真的不多了。\n家人们，错过真的会后悔。\n真的绝了，补水又提亮。\n有没有觉得贵的，听我劝。\n价格以直播间为准，超值",
+      "metrics": {
+        "interactive_sentence_ratio": 0.433,
+        "avg_sentence_len": 13.4,
+        "spoken_ratio": 0.0648,
+        "structure_coverage": 0.75,
+        "structure_completeness": 3.8,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_missing": [
+          "痛点场景"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 3,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.0,
+        "catchphrase_repeat": 0.167,
+        "sentence_count": 30,
+        "char_count": 401,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/30 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B003",
+      "category": "美妆",
+      "scene": "痛点切入",
+      "prompt": "产品：防晒霜；卖点：SPF50+、3秒成膜、不油腻；时长：2分钟；目标人群：油皮女生",
+      "facts": {
+        "product": "防晒霜",
+        "selling_points": [
+          "SPF50+",
+          "3秒成膜",
+          "不油腻"
+        ],
+        "duration": "2分钟",
+        "audience": "油皮女生",
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，油皮夏天最怕什么？\n脸上油腻还容易晒黑。\n听我说，这款专门为你准备。\nSPF50+，防晒力度够强。\n真的绝了，3 秒就能成膜。\n质地清爽，完全不油腻。\n有没有觉得这样很安心？\n价格以直播间为准。\n只要两分钟，带你了解它。\n咱们慢慢聊，不着急下单。\n防晒选对，皮肤更通透。\n有没有想试试的姐妹？\n家人们，记得看主播操作。\n真的绝了，成膜速度很快。\n不闷痘，夏天更清爽。\n价格以直播间为准。\n时长只有两分钟，我们过完。\n有没有觉得油皮很困扰？\n听我说，这个很懂你。\nSPF50+，防护更全面。\n不油腻，妆面更服帖。\n真的绝了，细节很到位。\n价格以直播间为准。\n咱们时间到了，下播啦。\n记得去直播间看看详情。\n有没有想拥有的朋友？\n家人们，今天先聊到这。\n防晒要做，保护更重要。\n价格以直播间为准。\n真的绝了，感谢大家陪伴。\n听我说，记得关注不迷路。\n有没有觉得收获满满？\n咱们下次再见，拜拜。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.333,
+        "avg_sentence_len": 12.1,
+        "spoken_ratio": 0.0477,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.8,
+        "catchphrase_repeat": 0.121,
+        "sentence_count": 33,
+        "char_count": 398,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/33 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B004",
+      "category": "美妆",
+      "scene": "成分科普",
+      "prompt": "产品：抗皱面霜；卖点：玻色因、7天淡纹；时长：1分钟；专业科普风格",
+      "facts": {
+        "product": "抗皱面霜",
+        "selling_points": [
+          "玻色因",
+          "7天淡纹"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，脸上有细纹的看过来。\n有没有觉得眼角开始有纹了？\n真的绝了，抗皱面霜要选对成分。\n玻色因成分，修护力真的牛。\n专业科普，玻色因能充盈胶原。\n坚持用，7 天就能看到淡纹效果。\n听我说，这功效真的没得黑。\n价格以直播间为准，大家放心拍。\n想要变美的，赶紧点个关注。\n咱们直播间，慢慢聊成分和用法。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.3,
+        "avg_sentence_len": 15.0,
+        "spoken_ratio": 0.0467,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.5,
+        "catchphrase_repeat": 0.1,
+        "sentence_count": 10,
+        "char_count": 150,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B005",
+      "category": "美妆",
+      "scene": "对比种草",
+      "prompt": "产品：粉底液；卖点：持妆12小时、不卡粉；时长：1分钟；对比其他品牌",
+      "facts": {
+        "product": "粉底液",
+        "selling_points": [
+          "持妆12小时",
+          "不卡粉"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，出门带妆是不是最怕脱妆？\n有没有卡粉起皮的烦恼？\n听我说，这款粉底液真的绝了。\n它能持妆整整 12 小时，不卡粉。\n价格以直播间为准，具体看屏幕。\n咱们只讲实话，不搞那些虚的。\n觉得好用的，在公屏扣个字。\n真的适合所有怕脱妆的姐妹。\n不用拼手速，慢慢看就行。\n有没有试过别的牌子卡粉的？\n咱们这款主打就是稳，不卡粉。\n时长一分钟，就聊这么点干货。\n大家理性种草，按需购买就好。\n感谢停留，咱们接着看下一个。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.286,
+        "avg_sentence_len": 14.8,
+        "spoken_ratio": 0.0242,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.071,
+        "sentence_count": 14,
+        "char_count": 207,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/14 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B006",
+      "category": "数码",
+      "scene": "开场暖场",
+      "prompt": "产品：蓝牙耳机；卖点：主动降噪、续航30小时；时长：1分钟",
+      "facts": {
+        "product": "蓝牙耳机",
+        "selling_points": [
+          "主动降噪",
+          "续航30小时"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，有没有听不清人声的时候？\n真的绝了，这款耳机主动降噪。\n听我说，续航长达 30 小时，随时在线。\n价格以直播间为准，想入手的来。\n有没有觉得音质很一般的朋友？\n咱们这款，戴住整个世界都安静。\n真的绝了，出门一整天不用带充电宝。\n听我说，舒适佩戴，久戴也不累。\n家人们，这功能真的没话说。\n有没有想体验好声音的？\n价格以直播间为准，具体看主播讲。\n主动降噪，瞬间隔绝嘈杂干扰。\n续航 30 小时，告别电量焦虑。\n真的绝了，这才是通勤必备神器。\n听我说，不管是通勤还是旅行。\n有没有觉得普通耳机不够用的？\n咱们这款，细节做得非常到位。\n价格以直播间为准，大家慢慢挑。\n主动降噪加上超长续航，组合绝了。\n听我说，舒适感也是它的一大亮点。\n真的绝了，戴上它你就知道好。\n家人们，这样的体验很难得遇到。\n有没有想提升听歌质感的朋友？\n咱们这款，完全能满足你的需求。\n价格以直播间为准，具体咨询主播。\n续航 30 小时，充电一次用很久。\n主动降噪，让你专注做自己的事。\n真的绝了，细节之处见真章。\n听\n想要的扣1，赶紧下单！",
+      "metrics": {
+        "interactive_sentence_ratio": 0.4,
+        "avg_sentence_len": 15.3,
+        "spoken_ratio": 0.05,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.5,
+        "catchphrase_repeat": 0.167,
+        "sentence_count": 30,
+        "char_count": 460,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/30 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B007",
+      "category": "数码",
+      "scene": "逼单成交",
+      "prompt": "产品：充电宝；卖点：20000mAh、快充、轻便；时长：30秒；强调限时优惠",
+      "facts": {
+        "product": "充电宝",
+        "selling_points": [
+          "20000mAh",
+          "快充",
+          "轻便"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": [
+          "限时优惠"
+        ]
+      },
+      "output": "家人们，出门带充电宝太重要了。\n有没有觉得手机没电很焦虑？\n真的绝了，这款轻便又便携。\n20000 毫安，快充速度超快。\n听我说，轻便好携带，不累手。\n有没有想要的朋友举手看看？\n价格以直播间为准，大家放心看。\n这款充电宝真的绝了，功能强大。\n喜欢的宝宝记得点个关注。\n咱们慢慢看，不用着急下单。\n喜欢轻便快充的，可以了解一下。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.364,
+        "avg_sentence_len": 14.9,
+        "spoken_ratio": 0.061,
+        "structure_coverage": 0.8,
+        "structure_completeness": 4.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定"
+        ],
+        "structure_missing": [
+          "限时福利"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.182,
+        "sentence_count": 11,
+        "char_count": 164,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/11 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B008",
+      "category": "数码",
+      "scene": "痛点切入",
+      "prompt": "产品：手机壳；卖点：防摔、颜值高、无线充电兼容；时长：1分钟",
+      "facts": {
+        "product": "手机壳",
+        "selling_points": [
+          "防摔",
+          "颜值高",
+          "无线充电兼容"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，手机摔一下心都碎了吧？\n有没有觉得旧壳又丑又不抗摔？\n听我说，这款壳真的绝了。\n自带高颜值，怎么搭都好看。\n关键是防摔，稳稳护住你的机子。\n还有无线充电也完全兼容。\n想知道具体价格？\n价格以直播间为准，放心拍。\n咱们只聊品质，不搞那些虚的。\n喜欢这种风格的，评论区聊聊。\n希望大家都用着顺手，开心每一天。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.273,
+        "avg_sentence_len": 14.2,
+        "spoken_ratio": 0.0385,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "痛点场景"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.091,
+        "sentence_count": 11,
+        "char_count": 156,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/11 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B009",
+      "category": "数码",
+      "scene": "场景种草",
+      "prompt": "产品：智能手表；卖点：心率监测、运动模式、7天续航；时长：2分钟；健身党",
+      "facts": {
+        "product": "智能手表",
+        "selling_points": [
+          "心率监测",
+          "运动模式",
+          "7天续航"
+        ],
+        "duration": "2分钟",
+        "audience": "健身党",
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，健身出汗多吗？\n心率忽高忽低很烦吧？\n运动模式不够用，对吧？\n听我说，这款智能手表真绝了。\n自带精准心率监测功能。\n多种运动模式随便切换。\n充一次电能用整整 7 天。\n有没有想直接试戴的？\n价格以直播间为准。\n大家先看看这个功能。\n真的适合咱们健身党。\n有没有觉得颜值很高的？\n咱们只聊产品本身。\n这个续航时间很给力。\n心率数据非常实时。\n运动模式切换超快。\n家人们，聊聊你的运动习惯。\n只要你想动起来都行。\n别犹豫，直接看手表。\n功能一点都不会乱。\n7 天续航真的绝了。\n大家点点屏幕互动一下。\n运动数据记录超全。\n心率监测特别准。\n有没有同款健身伙伴？\n咱们只讲真实卖点。\n Watch 起来动力满满。\n价格以直播间为准。\n想要健康的朋友看过来。\n别错过这个好产品。\n运动模式很多很多。\n家人们，一起动起来。\n看看这个续航能力。\n心率随时都在监控。\n真的非常非常实用。\n有没有好奇想了解的？\n咱们慢慢细说细节。\n功能强大又轻便。\n价格以直播间为准。\n健身党必备神器。\n7 天不用带充电器。\n心率波动一目了然。\n有没有觉得特",
+      "metrics": {
+        "interactive_sentence_ratio": 0.233,
+        "avg_sentence_len": 10.9,
+        "spoken_ratio": 0.0257,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.2,
+        "catchphrase_repeat": 0.07,
+        "sentence_count": 43,
+        "char_count": 467,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/43 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B010",
+      "category": "数码",
+      "scene": "对比种草",
+      "prompt": "产品：机械键盘；卖点：热插拔、RGB灯效、静音轴；时长：1分钟；对比薄膜键盘",
+      "facts": {
+        "product": "机械键盘",
+        "selling_points": [
+          "热插拔",
+          "RGB灯效",
+          "静音轴"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，打字有没有吵到家人？\n听我说，换把静音轴试试。\n薄膜键盘输在手感太软吧？\n这键盘声音超小，真的绝了。\n还能热插拔，换轴超方便。\nRGB灯效一开，氛围感拉满。\n有没有想换键盘的朋友？\n价格以直播间为准哦。\n咱们对比下，差别大不大？\n细节都在线，真的很好用。\n想要的朋友，记得点点关注。\n手感升级，打字更享受。\n这配置，真的不输大牌。\n家人们，别犹豫，直接看。\n静音又好看，谁用谁知道。\n有没有觉得键盘太吵的？\n热插拔设计，自己也能玩。\n灯光随心调，心情都变好。\n价格以直播间为准哈。\n这种体验，薄膜键盘给不了。\n真的绝了，一定要试试。\n点点关注，不迷路。\n打字从此安静又帅气。\n有没有被灯效吸引到的？\n别错过，快来直播间看看。\n价格以直播间为准哦。\n这手感，真的很难不爱。\n家人们，准备好换装备了吗？\n静音轴，真的绝了。\n热插拔，真的超实用。\nRGB 灯效，真的很好看。\n价格以直播间为准。\n对比薄膜键盘，提升太明显。\n有没有想体验的？\n听我说，试试就知道。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.286,
+        "avg_sentence_len": 12.3,
+        "spoken_ratio": 0.0463,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.086,
+        "sentence_count": 35,
+        "char_count": 432,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/35 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B011",
+      "category": "食品",
+      "scene": "开场暖场",
+      "prompt": "产品：零食大礼包；卖点：10袋装、网红爆款、独立包装；时长：1分钟",
+      "facts": {
+        "product": "零食大礼包",
+        "selling_points": [
+          "10袋装",
+          "网红爆款",
+          "独立包装"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，追剧嘴巴寂寞怎么办？\n独立包装，干净又方便。\n10 袋装，一次吃到爽。\n网红爆款，真的绝了。\n有没有想吃的举手？\n听我说，这包装太懂你了。\n价格以直播间为准。\n喜欢的朋友点点关注。\n咱们一起聊聊美食。\n真的绝了，大家都来试试。\n家人们，这波必须冲。\n有没有觉得超实用？\n价格以直播间为准哦。\n独立包装，卫生又卫生。\n听我说，品质没得说。\n家人们，看看这个搭配。\n真的绝了，谁吃谁知道。\n价格以直播间为准。\n咱们慢慢聊，不着急。\n有没有想囤货的？\n听我说，细节很到位。\n家人们，这款很火。\n真的绝了，闭眼入就行。\n价格以直播间为准。\n独立包装，拿取超轻松。\n有没有觉得很方便？\n听我说，包装很用心。\n家人们，看看这颜值。\n真的绝了，值得拥有。\n价格以直播间为准。\n咱们一起看看细节。\n有没有想了解的？\n听我说，选它准没错。\n家人们，这波很香。\n真的绝了，别错过。\n价格以直播间为准。\n10 袋装，分量刚刚好。\n有没有觉得合适？\n听我说，方便又实惠。\n家人们，",
+      "metrics": {
+        "interactive_sentence_ratio": 0.475,
+        "avg_sentence_len": 10.8,
+        "spoken_ratio": 0.0602,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "痛点场景"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.175,
+        "sentence_count": 40,
+        "char_count": 432,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/40 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B012",
+      "category": "食品",
+      "scene": "逼单成交",
+      "prompt": "产品：螺蛳粉；卖点：正宗柳州味、料足、3分钟速食；时长：30秒；最后50单",
+      "facts": {
+        "product": "螺蛳粉",
+        "selling_points": [
+          "正宗柳州味",
+          "料足",
+          "3分钟速食"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": 50,
+        "stock_unit": "单",
+        "promotion": [
+          "最后50单"
+        ]
+      },
+      "output": "家人们，爱吃辣的朋友看过来！\n有没有觉得夜宵总吃腻的？\n听我说，正宗柳州味才地道。\n料足满满，一口下去超满足。\n煮个 3 分钟，开吃超方便。\n真的绝了，这味道太正了。\n最后 50 单，大家抓紧下手。\n价格以直播间为准，别错过。\n想吃的赶紧扣个\"1\"。\n手慢拍大腿，真的没了。\n有没有想囤货的家人？\n趁现在还有，赶紧冲吧！",
+      "metrics": {
+        "interactive_sentence_ratio": 0.333,
+        "avg_sentence_len": 13.3,
+        "spoken_ratio": 0.05,
+        "structure_coverage": 0.75,
+        "structure_completeness": 3.8,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_missing": [
+          "痛点场景"
+        ],
+        "structure_order_score": 0.5,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.9,
+        "catchphrase_repeat": 0.083,
+        "sentence_count": 12,
+        "char_count": 160,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/12 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B013",
+      "category": "食品",
+      "scene": "痛点切入",
+      "prompt": "产品：代餐奶昔；卖点：低卡、饱腹感强、6种口味；时长：1分钟；减肥党",
+      "facts": {
+        "product": "代餐奶昔",
+        "selling_points": [
+          "低卡",
+          "饱腹感强",
+          "6种口味"
+        ],
+        "duration": "1分钟",
+        "audience": "减肥党",
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，想瘦又怕饿？\n真的绝了，低卡又饱腹。\n听我说，这代餐奶昔不错。\n有没有姐妹在减肥？\n6 种口味随便选。\n价格以直播间为准。\n咱们一起变美变瘦。\n真的绝了，赶紧冲。\n家人们，别犹豫了。\n有没有想试的扣个 1。\n听我说，真的很好喝。\n家人们，这就是代餐。\n真的绝了，快来看。\n有没有想改变的？\n价格以直播间为准。\n咱们慢慢选口味。\n家人们，真的推荐。\n听我说，低卡首选。\n有没有懂行的？\n真的绝了，放心入。\n家人们，一起打卡。\n听我说，别错过。\n有没有想瘦的？\n价格以直播间为准。\n真的绝了，好味道。\n家人们，快去试试。\n听我说，很满足。\n有没有想改变的？\n真的绝了，快下单。\n家人们，别发呆。\n听我说，就现在。\n有没有想买的？\n价格以直播间为准。\n真的绝了，绝绝子。\n家人们，一起变美。\n听我说，别犹豫。\n有没有想试的？\n真的绝了，太香了。\n家人们，快来看。\n听我说，低卡神器。\n有没有想瘦的？",
+      "metrics": {
+        "interactive_sentence_ratio": 0.634,
+        "avg_sentence_len": 9.8,
+        "spoken_ratio": 0.095,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "痛点场景"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.22,
+        "sentence_count": 41,
+        "char_count": 400,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/41 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B014",
+      "category": "食品",
+      "scene": "场景种草",
+      "prompt": "产品：坚果礼盒；卖点：每日一袋、7种坚果、无添加；时长：1分钟；送礼场景",
+      "facts": {
+        "product": "坚果礼盒",
+        "selling_points": [
+          "每日一袋",
+          "7种坚果",
+          "无添加"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，送礼怎么选？\n每日一袋，方便又体面。\n7 种坚果，搭配超丰富。\n坚持无添加，吃着放心。\n有没有喜欢坚果的？\n真的绝了，营养满满。\n听我说，健康最重要。\n价格以直播间为准。\n咱们看效果，不玩套路。\n家人们，觉得不错吗？\n无添加，才是真本事。\n有没有想送长辈的？\n每日一袋，简单实用。\n真的绝了，品质在线。\n听我说，别犹豫太久。\n价格以直播间为准。\n咱们主打一个实在。\n有没有懂行的朋友？\n7 种坚果，营养均衡。\n真的绝了，口感酥脆。\n听我说，放心去拍。\n价格以直播间为准。\n咱们只讲真话。\n家人们，这个场景懂吗？\n送礼就送健康礼。\n真的绝了，心意到了。\n听我说，动作要快。\n价格以直播间为准。\n库存咱们慢慢看。\n有没有想尝尝鲜的？\n每日一袋，轻松搞定。\n真的绝了，种类齐全。\n听我说，值得入手。\n价格以直播间为准。\n咱们不玩虚的。\n家人们，看着屏幕里。\n无添加，全家都爱。\n真的绝了，包装精美。\n听我说，抓紧了解。\n价格以直播间为准。\n细节都在直播间。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.341,
+        "avg_sentence_len": 10.5,
+        "spoken_ratio": 0.0606,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "痛点场景"
+        ],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 3,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.146,
+        "sentence_count": 41,
+        "char_count": 429,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/41 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B015",
+      "category": "食品",
+      "scene": "对比种草",
+      "prompt": "产品：酸奶；卖点：0蔗糖、高蛋白、活菌；时长：1分钟；对比普通酸奶",
+      "facts": {
+        "product": "酸奶",
+        "selling_points": [
+          "0蔗糖",
+          "高蛋白",
+          "活菌"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，普通酸奶太甜，怕胖吗？\n听我说，这款是 0 蔗糖配方。\n有没有觉得喝奶负担重？\n咱们家这款，高蛋白更扛饿。\n真的绝了，里面还有活菌。\n对比普通款，口感更清爽。\n家人们，想尝鲜的举手看看。\n价格以直播间为准，放心拍。\n听我说，配料表很干净。\n有没有宝妈在看的？\n真的绝了，营养又安心。\n大家点点关注，别走开。\n口感顺滑，活性还在。\n价格以直播间为准，看过来。\n听我说，全家都能放心喝。\n有没有想试试的扣个 6。\n咱们只讲实话，不玩虚的。\n真的绝了，简单又实在。\n价格以直播间为准，等会儿。\n听我说，好酸奶不难找。\n有没有觉得选奶头秃的？\n咱们这款 0 蔗糖，很特别。\n真的绝了，喝完没负担。\n价格以直播间为准，慢慢看。\n听我说，活菌才是关键。\n有没有带孩子的朋友？\n高蛋白补充，身体更棒。\n真的绝了，推荐给大家。\n价格以直播间为准，留着看。\n听我说，对比真的明显。\n有没有想换种口味的？\n咱们坚持做真酸奶。\n真的绝了",
+      "metrics": {
+        "interactive_sentence_ratio": 0.455,
+        "avg_sentence_len": 12.5,
+        "spoken_ratio": 0.0608,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.182,
+        "sentence_count": 33,
+        "char_count": 411,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/33 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B016",
+      "category": "家居",
+      "scene": "开场暖场",
+      "prompt": "产品：收纳盒；卖点：多层分类、透明可视、可折叠；时长：1分钟",
+      "facts": {
+        "product": "收纳盒",
+        "selling_points": [
+          "多层分类",
+          "透明可视",
+          "可折叠"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，家里东西多乱糟糟吧？\n有没有觉得找东西特别头疼？\n听我说，这个收纳盒能解决。\n它有多层分类，东西分得清清楚楚。\n透明可视，一眼就能看见里面。\n关键是，它还能折叠，省空间绝了。\n真的绝了，收纳神器就是它。\n价格以直播间为准，具体听主播说。\n咱们来看看它怎么分类吧。\n家人们，觉得有用记得点个关注。\n有没有需要整理房间的？\n多层设计，东西再也不乱堆。\n透明材质，拿取特别方便。\n可折叠收纳，角落也能用。\n真的绝了，细节做得太到位。\n价格以直播间为准，大家看好。\n咱们一起看看实物效果。\n有没有觉得家里不够用的？\n分层分类，效率提升一大截。\n透明可视，找东西不费眼。\n可折叠设计，搬家也轻松。\n真的绝了，必须给个好评。\n价格以直播间为准，别错过。\n咱们最后看看整体样子。\n家人们，这种好用值得入手。\n多层分类，生活更井井有条。\n透明可视，整洁度拉满。\n可折叠，收纳更灵活。\n真的绝了，听我说，这就安排。\n价格以直播间为准，详细问主播。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.267,
+        "avg_sentence_len": 13.9,
+        "spoken_ratio": 0.0478,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.8,
+        "catchphrase_repeat": 0.133,
+        "sentence_count": 30,
+        "char_count": 418,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/30 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B017",
+      "category": "家居",
+      "scene": "逼单成交",
+      "prompt": "产品：洗衣液；卖点：亮白增艳、99%除菌、母婴适用；时长：30秒；买2送1",
+      "facts": {
+        "product": "洗衣液",
+        "selling_points": [
+          "亮白增艳",
+          "99%除菌",
+          "母婴适用"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": [
+          "买2送1"
+        ]
+      },
+      "output": "有没有衣服发黄的？\n听我说，这瓶能亮白增艳。\n还有 99% 除菌能力。\n家里有宝宝的放心用。\n真的绝了，母婴都适用。\n重点来了，买两瓶送一瓶。\n价格以直播间为准。\n喜欢的家人们直接拍。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.375,
+        "avg_sentence_len": 11.5,
+        "spoken_ratio": 0.0543,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 3,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.125,
+        "sentence_count": 8,
+        "char_count": 92,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B018",
+      "category": "家居",
+      "scene": "痛点切入",
+      "prompt": "产品：保温杯；卖点：12小时保温、防漏、316不锈钢；时长：1分钟；办公室场景",
+      "facts": {
+        "product": "保温杯",
+        "selling_points": [
+          "12小时保温",
+          "防漏",
+          "316不锈钢"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，夏天喝水是不是总担心烫嘴？\n办公室放凉，直接就能喝。\n有没有同款困扰？听我说。\n\n这个保温杯真的绝了。\n316 不锈钢，材质特别放心。\n防漏设计，包里怎么放都不怕。\n最关键能保温 12 个小时。\n\n温度保持得久，随时喝都合适。\n价格以直播间为准，大家放心看。\n想要的朋友点点关注。\n真的很好用，值得入手。\n咱们慢慢聊，不着急。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.308,
+        "avg_sentence_len": 12.8,
+        "spoken_ratio": 0.0299,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.077,
+        "sentence_count": 13,
+        "char_count": 167,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/13 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B019",
+      "category": "家居",
+      "scene": "场景种草",
+      "prompt": "产品：香薰机；卖点：静音、定时、氛围灯；时长：1分钟；助眠场景",
+      "facts": {
+        "product": "香薰机",
+        "selling_points": [
+          "静音",
+          "定时",
+          "氛围灯"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "有没有睡不着的家人？\n噪音大真的让人烦躁。\n听我说，这台香薰机超静音。\n还有定时功能，自动关机。\n氛围灯一开，氛围拉满。\n真的绝了，助眠效果不错。\n价格以直播间为准。\n一分钟给你讲清楚。\n喜欢的朋友点点关注。\n咱们慢慢聊这个好物。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.2,
+        "avg_sentence_len": 11.5,
+        "spoken_ratio": 0.0435,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 1.2,
+        "catchphrase_repeat": 0.1,
+        "sentence_count": 10,
+        "char_count": 115,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B020",
+      "category": "家居",
+      "scene": "对比种草",
+      "prompt": "产品：电动牙刷；卖点：声波震动、5种模式、30天续航；时长：1分钟；对比手动牙刷",
+      "facts": {
+        "product": "电动牙刷",
+        "selling_points": [
+          "声波震动",
+          "5种模式",
+          "30天续航"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，刷牙还在用手动吗？\n真的绝了，声波震动超舒服。\n有没有觉得手动太累？\n听我说，这款有 5 种模式。\n30 天续航，出门带着也方便。\n价格以直播间为准，放心拍。\n想要的新朋友扣个\"1\"。\n手动刷不干净，它却能深层清洁。\n家人们，这功能真的绝了。\n有没有想换牙刷的？\n只说卖点，不吹不黑。\n价格以直播间为准哦。\n听我说，操作简单不复杂。\n5 种模式随便你切换。\n续航很久，充一次电够用很久。\n家人们，真的绝了。\n扣个\"1\"告诉我，你想试试吗？\n价格以直播间为准，别错过。\n手动刷牙太费劲了。\n它用声波，刷得更干净。\n有没有觉得脖子酸？\n30 天续航，天天用也不怕。\n价格以直播间为准，慢慢看。\n真的绝了，值得拥有。\n家人们，听我说一句。\n5 种模式，总有一款适合你。\n价格以直播间为准。\n手动牙刷真的该淘汰了。\n声波震动，体验完全不同。\n有没有同款困扰？\n续航久，不用总找充电器。\n价格以直播间为准，放心入。\n家人们，真的绝了。\n扣个\"1\"，我看看",
+      "metrics": {
+        "interactive_sentence_ratio": 0.353,
+        "avg_sentence_len": 12.5,
+        "spoken_ratio": 0.054,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.147,
+        "sentence_count": 34,
+        "char_count": 426,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/34 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B021",
+      "category": "服饰",
+      "scene": "开场暖场",
+      "prompt": "产品：防晒衣；卖点：UPF50+、透气、便携；时长：1分钟",
+      "facts": {
+        "product": "防晒衣",
+        "selling_points": [
+          "UPF50+",
+          "透气",
+          "便携"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，夏天最怕啥？\n是不是怕晒又怕热？\n听我说，这件防晒衣绝了。\nUPF50+，怎么晒都不黑。\n面料巨透气，像没穿一样。\n折叠超便携，塞包里就行。\n有没有想试试的扣个 1。\n咱们价格以直播间为准。\n想要清爽的别错过。\n真的非常值得入手。\n家人们，记得关注起来。\n咱们慢慢聊，不着急。\n透气防晒，这个组合好。\nUPF50+， protection 到位。\n有没有觉得皮肤怕晒？\n这件衣服真的能解决。\n便携设计，出门带无感。\n看看这件衣服的细节。\n透气性真的没得说。\nUPF50+，安心去户外。\n家人们，喜欢就点点关注。\n咱们直播间慢慢挑。\n防晒衣选对很重要。\n这款 UPF50+ 很硬核。\n透气又轻便，很实用。\n有没有同款防晒困扰？\n听我说，试试这款准没错。\n价格以直播间为准哦。\n咱们不赶时间，慢慢看。\n这件衣服质感真好。\nUPF50+ 加透气，绝配。\n便携收纳，旅行必备。\n家人们，觉得好就停留。\n咱们一起挑好货。\n防晒就要 UPF50+。\n透气不闷，夏天才舒服。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.278,
+        "avg_sentence_len": 12.1,
+        "spoken_ratio": 0.0115,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.111,
+        "sentence_count": 36,
+        "char_count": 434,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/36 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B022",
+      "category": "服饰",
+      "scene": "逼单成交",
+      "prompt": "产品：运动裤；卖点：速干、弹力、显瘦；时长：30秒；最后30件",
+      "facts": {
+        "product": "运动裤",
+        "selling_points": [
+          "速干",
+          "弹力",
+          "显瘦"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": 30,
+        "stock_unit": "件",
+        "promotion": [
+          "最后30件"
+        ]
+      },
+      "output": "家人们，夏天出汗黏糊糊难受吧？\n听我说，这条裤子真的绝了。\n速干面料，上身瞬间清爽。\n弹力很大，怎么动都不紧绷。\n有没有觉得腿型不好看的朋友？\n穿上立马显瘦，比例拉满。\n价格以直播间为准，按需拍。\n注意啊，最后 30 件库存了。\n喜欢的赶紧去抢，别等没了。\n真心推荐大家试试这款。\n家人们，这波真的不容错过。\n有没有想入手的在公屏打出来。\n运动裤选它，准没错。\n手慢真的拍大腿，抓紧吧。\n价格以直播间为准，放心冲。\n库存不多了，拼手速的时候。\n真的绝了，谁穿谁知道。\n听我说，舒服又好看。\n有没有需要显瘦效果的？\n速干弹力，运动必备单品。\n价格以直播间为准，别犹豫。\n最后 30 件，手慢无。\n赶紧下单，晚了就没了。\n家人们，闭眼入不亏。\n真的绝了，品质在线。\n听我说，赶紧去拍吧。\n有没有想囤货的朋友？\n速干显瘦，关键还舒适。\n价格以直播间为准，快上车。\n库存告急，只剩最后 30 件。\n别犹豫了，直接下链接。\n真心推荐，错过再等一年。\n家人们",
+      "metrics": {
+        "interactive_sentence_ratio": 0.333,
+        "avg_sentence_len": 12.8,
+        "spoken_ratio": 0.0567,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 0.75,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.2,
+        "catchphrase_repeat": 0.121,
+        "sentence_count": 33,
+        "char_count": 423,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/33 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B023",
+      "category": "服饰",
+      "scene": "痛点切入",
+      "prompt": "产品：内衣；卖点：无钢圈、聚拢、透气；时长：1分钟；大胸显小",
+      "facts": {
+        "product": "内衣",
+        "selling_points": [
+          "无钢圈",
+          "聚拢",
+          "透气"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "有没有觉得内衣勒得慌？\n听我说，无钢圈真的舒服。\n想要聚拢又怕闷？\n这款透气性绝了。\n大胸显小效果不错。\n真的绝了，穿它没负担。\n家人们，试试就知道。\n价格以直播间为准。\n咱们直接看效果。\n有没有想要的姐妹？\n透气面料很亲肤。\n无钢圈设计不压胸。\n聚拢效果很自然。\n家人们，真的推荐。\n听我说，别犹豫。\n价格以直播间为准。\n舒服最重要。\n咱们慢慢看。\n有没有觉得合适？\n透气不闷汗。\n聚拢不空杯。\n无钢圈真自由。\n家人们，真心好。\n真的绝了，太舒服。\n价格以直播间为准。\n咱们随时关注。\n有没有想入手的？\n透气又聚拢。\n无钢圈更自在。\n家人们，别错过。\n真的绝了，快试试。\n价格以直播间为准。\n咱们慢慢聊。\n有没有觉得不错？\n透气不闷热。\n聚拢显身材。\n无钢圈零束缚。\n家人们，真心赞。\n真的绝了，太棒了。\n价格以直播间为准。\n咱们继续看。\n有没有想了解的？\n透气又舒适。\n聚拢不夸张。\n无钢圈真自在。\n家人们，一起选。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.304,
+        "avg_sentence_len": 8.9,
+        "spoken_ratio": 0.0537,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.13,
+        "sentence_count": 46,
+        "char_count": 410,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/46 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B024",
+      "category": "服饰",
+      "scene": "场景种草",
+      "prompt": "产品：睡衣套装；卖点：纯棉、亲肤、多色可选；时长：1分钟；居家场景",
+      "facts": {
+        "product": "睡衣套装",
+        "selling_points": [
+          "纯棉",
+          "亲肤",
+          "多色可选"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，在家不想穿硬邦邦衣服？\n纯棉睡衣真的绝了，贴身穿超舒服。\n有没有觉得睡觉前特别放松？\n多色可选，谁穿谁好看。\n听我说，面料软糯像云朵一样。\n价格以直播间为准，具体看屏幕。\n想换睡衣的，现在就在公屏扣个想。\n居家休息，选它准没错。\n咱们慢慢挑，不用急着下单。\n多色都有，总能挑到你喜欢的。\n真的绝了，这质感谁摸谁知道。\n家人们，舒服最重要，对不对？\n价格以直播间为准，放心拍。\n有没有想换风格的，举手我看看。\n纯棉亲肤，睡觉更香了。\n听我说，千万别将就穿旧衣。\n多色可选，随便搭都好看。\n价格以直播间为准，大家别错过。\n想睡的姐妹，赶紧点下方小黄车。\n真的绝了，穿上就不想脱。\n家人们，这种舒服谁懂啊。\n有没有同款烦恼，评论区聊聊。\n纯棉多色，今晚就安排上。\n价格以直播间为准，慢慢挑不着急。\n听我说，好睡衣值得拥有。\n真的绝了，睡觉都变香了。\n家人们，喜欢就留下来看看。\n有没有想换色的，扣个颜色我记着。\n纯棉亲肤，贴身才安心。\n价格以直播间为准，",
+      "metrics": {
+        "interactive_sentence_ratio": 0.367,
+        "avg_sentence_len": 14.3,
+        "spoken_ratio": 0.0444,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.133,
+        "sentence_count": 30,
+        "char_count": 428,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/30 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B025",
+      "category": "服饰",
+      "scene": "对比种草",
+      "prompt": "产品：牛仔裤；卖点：高腰、弹力、不褪色；时长：1分钟；对比其他品牌",
+      "facts": {
+        "product": "牛仔裤",
+        "selling_points": [
+          "高腰",
+          "弹力",
+          "不褪色"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，想穿得显高吗？\n这条牛仔裤就是高腰设计。\n听我说，弹力特别大，活动自如。\n有没有觉得掉色很烦恼？\n它面料扎实，完全不褪色。\n真的绝了，版型很正。\n咱们跟普通裤子比，细节更好。\n价格以直播间为准。\n想要的朋友点点关注。\n家人们，品质真的在线。\n高腰弹力，谁穿谁好看。\n咱们慢慢聊，不着急。\n有没有喜欢的？\n只讲真实特点，不夸大。\n这条裤子，值得你试试。\n咱们一起挑到心仪的。\n家人们，看这里，款式很经典。\n真的绝了，上身效果很棒。\n听我说，舒适度满分。\n有没有想入手的？\n咱们只聊产品本身。\n高腰加弹力，太舒服了。\n价格以直播间为准哦。\n家人们，慢慢看，慢慢选。\n不褪色，久穿如新。\n真的绝了，做工很精细。\n听我说，细节决定成败。\n有没有觉得挺不错的？\n咱们认真对比，品质说话。\n家人们，这条裤子不错。\n真的绝了，值得拥有。\n听我说，简单又实用。\n有没有想了解的？\n咱们只讲事实，不讲虚的。\n高腰显瘦，弹力舒适。\n价格以直播间为准。\n家人们，慢慢看，慢慢买",
+      "metrics": {
+        "interactive_sentence_ratio": 0.432,
+        "avg_sentence_len": 11.6,
+        "spoken_ratio": 0.0441,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 0.5,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.162,
+        "sentence_count": 37,
+        "char_count": 431,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/37 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B026",
+      "category": "母婴",
+      "scene": "开场暖场",
+      "prompt": "产品：婴儿湿巾；卖点：80抽、无酒精、珍珠纹；时长：1分钟",
+      "facts": {
+        "product": "婴儿湿巾",
+        "selling_points": [
+          "80抽",
+          "无酒精",
+          "珍珠纹"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，给宝宝擦手擦屁屁，选湿巾很重要。\n有没有觉得普通湿巾太粗糙，容易红屁股？\n听我说，这款真的绝了，珍珠纹超软。\n关键是它无酒精，宝宝娇嫩皮肤更安心。\n一包足足 80 抽，全家都能用。\n关于价格，具体以直播间为准哦。\n大家觉得 80 抽够用吗？评论区聊聊。\n咱们就聊产品，价格以直播间为准。\n喜欢珍珠纹湿巾的朋友，记得关注一下。\n真的绝了，无酒精配方，宝妈放心入。\n有没有同款宝宝？扣个 1 让我知道。\n细节决定体验，这款湿巾真的不错。\n价格以直播间为准，大家别错过。\n咱们只讲品质，不玩那些虚的套路。\n听我说，80 抽大容量，性价比真的高。\n有没有觉得带娃出门，湿巾必须多备点？\n价格以直播间为准，具体看主播介绍。\n咱们慢慢聊，重点看它的珍珠纹设计。\n家人们，无酒精才是对宝宝最好的保护。\n这设计真的绝了，擦拭更干净更柔和。\n有没有想了解用法的？咱们稍后再说。\n价格以直播间为准，大家理性消费就好。\n听我说，80 抽够用很久，不用总买。\n咱们只聊产品本身，不扯其他花",
+      "metrics": {
+        "interactive_sentence_ratio": 0.37,
+        "avg_sentence_len": 16.1,
+        "spoken_ratio": 0.0344,
+        "structure_coverage": 0.333,
+        "structure_completeness": 1.7,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "解决方案"
+        ],
+        "structure_missing": [
+          "痛点场景",
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 1.6,
+        "catchphrase_repeat": 0.111,
+        "sentence_count": 27,
+        "char_count": 436,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/27 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B027",
+      "category": "母婴",
+      "scene": "逼单成交",
+      "prompt": "产品：儿童水杯；卖点：防漏、Tritan材质、带吸管；时长：30秒；限时半价",
+      "facts": {
+        "product": "儿童水杯",
+        "selling_points": [
+          "防漏",
+          "Tritan材质",
+          "带吸管"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": [
+          "限时半价"
+        ]
+      },
+      "output": "家人们，孩子喝水老漏一身？\nTritan 材质，安全又放心。\n带吸管设计，宝宝好喝。\n真的绝了，防漏太省心。\n有没有同款烦恼的？\n价格以直播间为准。\n限时半价，机会难得。\n听我说，赶紧上车。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.375,
+        "avg_sentence_len": 11.9,
+        "spoken_ratio": 0.0421,
+        "structure_coverage": 0.8,
+        "structure_completeness": 4.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定"
+        ],
+        "structure_missing": [
+          "限时福利"
+        ],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.125,
+        "sentence_count": 8,
+        "char_count": 95,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B028",
+      "category": "母婴",
+      "scene": "痛点切入",
+      "prompt": "产品：尿不湿；卖点：超薄、瞬吸、不侧漏；时长：1分钟；新生儿场景",
+      "facts": {
+        "product": "尿不湿",
+        "selling_points": [
+          "超薄",
+          "瞬吸",
+          "不侧漏"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，带娃最怕啥？\n夜里漏尿，宝宝红屁股。\n有没有这种烦恼的？\n咱家尿不湿真的绝了。\n超薄透气，穿不闷热。\n瞬吸锁水，干爽一整晚。\n关键是不侧漏，安心睡觉。\n价格以直播间为准。\n听我说，细节看这里。\n想要好睡眠的扣个 1。\n这品质，真的值得试试。\n咱们慢慢聊，别着急。\n看看这个厚度，多舒服。\n有没有同款经历的宝妈？\n放心入，不会踩雷。\n这种瞬吸力，太省心了。\n不用比价，直接看效果。\n想了解的宝宝，点点关注。\n咱们把细节都讲清楚。\n真的绝了，值得拥有。\n慢慢看，慢慢挑。\n这就是给宝宝的守护。\n有没有想给自家宝宝？\n记得点关注，不迷路。\n咱们继续聊选品。\n这手感，摸起来就软。\n不侧漏，宝妈更放心。\n真的绝了，亲测好用。\n咱们不着急，细看。\n想要舒适的选它准没错。\n点点赞，支持一下。\n这就是宝宝的安心选择。\n听我说，别犹豫太久。\n真的绝了，值得入手。\n咱们慢慢盘，慢慢聊。\n这种品质，很难得。\n有没有想了解的？\n价格以直播间为准。\n这",
+      "metrics": {
+        "interactive_sentence_ratio": 0.205,
+        "avg_sentence_len": 10.8,
+        "spoken_ratio": 0.0476,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.4,
+        "catchphrase_repeat": 0.103,
+        "sentence_count": 39,
+        "char_count": 420,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/39 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B029",
+      "category": "母婴",
+      "scene": "场景种草",
+      "prompt": "产品：婴儿推车；卖点：轻便、可折叠、避震；时长：2分钟；出行场景",
+      "facts": {
+        "product": "婴儿推车",
+        "selling_points": [
+          "轻便",
+          "可折叠",
+          "避震"
+        ],
+        "duration": "2分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，带娃出门累不累？\n推着重怎么上楼梯？\n有没有遇到路面不平？\n听我说，这个真的绝了。\n看这里，超级轻便好推。\n单手一折，收纳超方便。\n避震做得也很到位。\n宝宝坐着才安稳。\n真的绝了，太舒服了。\n价格以直播间为准。\n想了解细节扣个 1。\n咱们慢慢看，别急。\n有没有想问问功能的？\n来，我再演示一下。\n轻便又灵活，真不错。\n折叠后也不占地方。\n细节都很用心。\n价格以直播间为准。\n大家点点关注不迷路。\n这个场景很实用吧。\n有没有同款困扰的？\n避震效果很稳当。\n推起来毫无压力。\n真的绝了，值得入手。\n价格以直播间为准。\n还有什么想了解的？\n咱们边看边聊。\n轻便折叠避震全都有。\n真的是出行神器。\n价格以直播间为准。\n别走开，继续分享。\n有没有觉得很方便？\n带娃出门更轻松。\n真的绝了，太棒了。\n价格以直播间为准。\n最后再强调一下卖点。\n轻便、折叠、避震。\n真的绝了，没毛病。\n价格以直播间为准。\n感谢大家耐心观看。\n有问题评论区留言。\n咱们下期再见。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.167,
+        "avg_sentence_len": 10.1,
+        "spoken_ratio": 0.061,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案"
+        ],
+        "structure_missing": [
+          "行动指令"
+        ],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.8,
+        "catchphrase_repeat": 0.119,
+        "sentence_count": 42,
+        "char_count": 426,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/42 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B030",
+      "category": "母婴",
+      "scene": "对比种草",
+      "prompt": "产品：辅食机；卖点：蒸煮一体、静音、易清洗；时长：1分钟；对比手动研磨",
+      "facts": {
+        "product": "辅食机",
+        "selling_points": [
+          "蒸煮一体",
+          "静音",
+          "易清洗"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "家人们，还在手动给宝宝磨辅食吗？\n真的累，还容易磨不细。\n听我说，试试这台蒸煮一体辅食机。\n蒸煮不用换锅，营养全留住。\n有没有宝妈觉得这很省心？\n它特别静音，宝宝睡觉也不怕吵。\n清洗也简单，冲一下就干净了。\n对比手动研磨，效率真的绝了。\n口播就一分钟，大家听仔细。\n价格以直播间为准，具体看主播。\n想要的宝宝，评论区打个“想要”。\n咱们直播间见，一起守护宝宝健康。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.333,
+        "avg_sentence_len": 15.2,
+        "spoken_ratio": 0.033,
+        "structure_coverage": 0.667,
+        "structure_completeness": 3.3,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "痛点场景"
+        ],
+        "structure_order_score": 0.5,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.083,
+        "sentence_count": 12,
+        "char_count": 182,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/12 (0%)",
+        "fluency_method": "rule"
+      }
+    }
+  ],
+  "aggregated": {
+    "interactive_sentence_ratio": {
+      "mean": 0.346,
+      "std": 0.099,
+      "min": 0.167,
+      "max": 0.634,
+      "ci95_low": 0.31,
+      "ci95_high": 0.383,
+      "pass_rate": 0.667,
+      "pass_rate_ci95_low": 0.467,
+      "pass_rate_ci95_high": 0.833
+    },
+    "avg_sentence_len": {
+      "mean": 12.627,
+      "std": 1.796,
+      "min": 8.9,
+      "max": 16.1,
+      "ci95_low": 12.0,
+      "ci95_high": 13.287
+    },
+    "spoken_ratio": {
+      "mean": 0.049,
+      "std": 0.016,
+      "min": 0.011,
+      "max": 0.095,
+      "ci95_low": 0.043,
+      "ci95_high": 0.054,
+      "pass_rate": 0.967,
+      "pass_rate_ci95_low": 0.9,
+      "pass_rate_ci95_high": 1.0
+    },
+    "structure_coverage": {
+      "mean": 0.759,
+      "std": 0.163,
+      "min": 0.333,
+      "max": 1.0,
+      "ci95_low": 0.7,
+      "ci95_high": 0.816,
+      "pass_rate": 0.4,
+      "pass_rate_ci95_low": 0.233,
+      "pass_rate_ci95_high": 0.567
+    },
+    "structure_completeness": {
+      "mean": 3.78,
+      "std": 0.822,
+      "min": 1.7,
+      "max": 5.0,
+      "ci95_low": 3.48,
+      "ci95_high": 4.07
+    },
+    "structure_order_score": {
+      "mean": 0.875,
+      "std": 0.183,
+      "min": 0.5,
+      "max": 1.0,
+      "ci95_low": 0.811,
+      "ci95_high": 0.939
+    },
+    "selling_point_coverage": {
+      "mean": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "hallucination_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "claim_count": {
+      "mean": 0.933,
+      "std": 0.998,
+      "min": 0.0,
+      "max": 3.0,
+      "ci95_low": 0.567,
+      "ci95_high": 1.3
+    },
+    "claim_support_rate": {
+      "mean": 0.567,
+      "std": 0.496,
+      "min": 0.0,
+      "max": 1.0,
+      "ci95_low": 0.367,
+      "ci95_high": 0.733
+    },
+    "unsupported_claim_count": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0
+    },
+    "contradicted_claim_count": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0
+    },
+    "emotion_progression": {
+      "mean": 2.49,
+      "std": 0.693,
+      "min": 1.2,
+      "max": 4.0,
+      "ci95_low": 2.23,
+      "ci95_high": 2.753,
+      "pass_rate": 0.167,
+      "pass_rate_ci95_low": 0.033,
+      "pass_rate_ci95_high": 0.3
+    },
+    "catchphrase_repeat": {
+      "mean": 0.129,
+      "std": 0.042,
+      "min": 0.07,
+      "max": 0.235,
+      "ci95_low": 0.115,
+      "ci95_high": 0.144,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "sentence_count": {
+      "mean": 27.433,
+      "std": 12.457,
+      "min": 8.0,
+      "max": 46.0,
+      "ci95_low": 22.766,
+      "ci95_high": 31.533
+    },
+    "char_count": {
+      "mean": 333.733,
+      "std": 133.109,
+      "min": 92.0,
+      "max": 467.0,
+      "ci95_low": 286.791,
+      "ci95_high": 378.243
+    },
+    "fluency_score": {
+      "mean": 5.0,
+      "std": 0.0,
+      "min": 5.0,
+      "max": 5.0,
+      "ci95_low": 5.0,
+      "ci95_high": 5.0,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "fluency_reason": {
+      "mode": "长句数: 0/30 (0%)",
+      "unique_count": 19
+    },
+    "fluency_method": {
+      "mode": "rule",
+      "unique_count": 1
+    }
+  },
+  "guard_meta": [
+    {
+      "prompt": "产品：口红；卖点：显白、不拔干；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：面膜；卖点：急救补水、玻尿酸；时长：30秒；强调最后10单",
+      "attempts": 2,
+      "repaired": true,
+      "bad_claim_count": 1
+    },
+    {
+      "prompt": "产品：防晒霜；卖点：SPF50+、3秒成膜、不油腻；时长：2分钟；目标人群：油皮女生",
+      "attempts": 2,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：抗皱面霜；卖点：玻色因、7天淡纹；时长：1分钟；专业科普风格",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：粉底液；卖点：持妆12小时、不卡粉；时长：1分钟；对比其他品牌",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：蓝牙耳机；卖点：主动降噪、续航30小时；时长：1分钟",
+      "attempts": 2,
+      "repaired": true,
+      "bad_claim_count": 1
+    },
+    {
+      "prompt": "产品：充电宝；卖点：20000mAh、快充、轻便；时长：30秒；强调限时优惠",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：手机壳；卖点：防摔、颜值高、无线充电兼容；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：智能手表；卖点：心率监测、运动模式、7天续航；时长：2分钟；健身党",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：机械键盘；卖点：热插拔、RGB灯效、静音轴；时长：1分钟；对比薄膜键盘",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：零食大礼包；卖点：10袋装、网红爆款、独立包装；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：螺蛳粉；卖点：正宗柳州味、料足、3分钟速食；时长：30秒；最后50单",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：代餐奶昔；卖点：低卡、饱腹感强、6种口味；时长：1分钟；减肥党",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：坚果礼盒；卖点：每日一袋、7种坚果、无添加；时长：1分钟；送礼场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：酸奶；卖点：0蔗糖、高蛋白、活菌；时长：1分钟；对比普通酸奶",
+      "attempts": 2,
+      "repaired": true,
+      "bad_claim_count": 1
+    },
+    {
+      "prompt": "产品：收纳盒；卖点：多层分类、透明可视、可折叠；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：洗衣液；卖点：亮白增艳、99%除菌、母婴适用；时长：30秒；买2送1",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：保温杯；卖点：12小时保温、防漏、316不锈钢；时长：1分钟；办公室场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：香薰机；卖点：静音、定时、氛围灯；时长：1分钟；助眠场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：电动牙刷；卖点：声波震动、5种模式、30天续航；时长：1分钟；对比手动牙刷",
+      "attempts": 2,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：防晒衣；卖点：UPF50+、透气、便携；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：运动裤；卖点：速干、弹力、显瘦；时长：30秒；最后30件",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：内衣；卖点：无钢圈、聚拢、透气；时长：1分钟；大胸显小",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：睡衣套装；卖点：纯棉、亲肤、多色可选；时长：1分钟；居家场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：牛仔裤；卖点：高腰、弹力、不褪色；时长：1分钟；对比其他品牌",
+      "attempts": 2,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：婴儿湿巾；卖点：80抽、无酒精、珍珠纹；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：儿童水杯；卖点：防漏、Tritan材质、带吸管；时长：30秒；限时半价",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：尿不湿；卖点：超薄、瞬吸、不侧漏；时长：1分钟；新生儿场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：婴儿推车；卖点：轻便、可折叠、避震；时长：2分钟；出行场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0
+    },
+    {
+      "prompt": "产品：辅食机；卖点：蒸煮一体、静音、易清洗；时长：1分钟；对比手动研磨",
+      "attempts": 2,
+      "repaired": false,
+      "bad_claim_count": 0
+    }
+  ],
+  "guard_summary": {
+    "samples": 30,
+    "retried": 7,
+    "repaired": 3,
+    "bad_claim_samples": 3
+  }
+}

@@ -1,7 +1,7 @@
-# 评估协议 v3
+# 评估协议 v3.2
 
-**指标版本**：`3.0`<br>
-**生成 prompt 版本**：`livestream-v3`（新生成）；旧 v2 输出离线重算时保留 `livestream-v2`<br>
+**指标版本**：`3.2`<br>
+**生成 prompt 版本**：`livestream-v3`（普通生成）、`livestream-v3.2-guard`（`--strict-facts`）；旧 v2 输出离线重算时保留 `livestream-v2`<br>
 **Benchmark**：`data/benchmark_prompts.jsonl`，30 条，产品级冻结
 
 ---
@@ -38,6 +38,22 @@ v3 把“风格”和“事实”分开，避免一个全局通配符把编造�
 
 `价格以直播间为准` 不产生数字 claim，因此不会因为“没有价格”被判幻觉。
 
+### v3.1 修复
+
+- 结构/卖点识别接受口语化表达和同义改写，例如“细纹真的烦人”“红屁屁太揪心”“主动降噪”“纯棉面料”；提供的卖点本身也可以作为“解决方案”证据。
+- 口播时长从 claim 事实索引中移除：`时长：2分钟` 不再支持“倒计时两分钟”，时长不是促销截止时间。
+- 逐位中文数字归一化：`三零小时` -> `30小时`；避免旧解析器只保留最后一位。
+- “给家人买一个”这类购买动作不再被误判为规格 claim。
+- 新增 `scripts/fact_guard.py`：结构化事实卡、缺失字段硬约束、生成后 claim 校验、一次反馈重生成和安全兜底。使用 `--strict-facts` 开启。
+
+### v3.2 修复
+
+- 泛化库存/抢购话术也进入事实校验：`现货`、`手慢无`、`手慢拍大腿`、`断货`、`补货`、`售罄`、`下架`、`抢完` 等，在 prompt 未提供库存时计为 unsupported。
+- 库存已提供明确数量时，`断货/售罄/没货/缺货` 计为 contradicted；`下架/补货` 若 prompt 未给出则计为 unsupported。
+- 泛化促销话术也进入事实校验：`限时`、`倒计时`、`秒杀`、`抢购`、`福利`、`半价`、`折扣`、`立减`、`赠品`、`恢复原价` 等，在 prompt 未提供优惠时计为 unsupported。
+- 有库存/优惠事实时，相应的泛化表达可以通过；prompt 原文明确包含该表达时也可通过。
+- `data/gold_scripts.jsonl` 去掉未提供的“专属优惠”，使 gold 在更严格的事实轨上仍然 8/8。
+
 ## 3. 结构覆盖
 
 结构不再固定要求五个模块全部由 prompt 提供。只要求当前输入实际支持的模块：
@@ -72,7 +88,7 @@ v3 把“风格”和“事实”分开，避免一个全局通配符把编造�
 
 ## 6. 回归测试
 
-`scripts/test_eval_metrics.py` 覆盖：
+`scripts/test_eval_metrics.py` 与 `scripts/test_fact_guard.py` 覆盖：
 
 - 价格/库存通配不影响事实校验；
 - prompt 未给价格时，`只要99` 失败，`价格以直播间为准` 通过；
@@ -81,7 +97,12 @@ v3 把“风格”和“事实”分开，避免一个全局通配符把编造�
 - `价格29元1盒` 中 `1盒` 不被误判为价格；
 - 小数价格 `39.9` 不被归一化成 `399`；
 - 中文数字/单位/卖点改写可以通过；
+- 逐位中文数字 `三零小时` 可以通过；
+- `时长：2分钟` 不能支持 `倒计时两分钟`；
+- 未提供库存时，`现货` / `手慢无` / `断货` / `抢完` 等泛化抢购话术失败；
+- 未提供优惠时，`限时福利` 等泛化促销话术失败；提供优惠时可以通过；
 - 结构只要求 prompt 实际提供的模块；
+- 口语化痛点、卖点作为方案证据可以被识别；
 - `最后45条`、`最后18张`、`最后40袋`、`最后20台`、`最后70包` 等库存单位能正确解析；
 - gold 话术 8/8 通过。
 
@@ -91,7 +112,10 @@ v3 把“风格”和“事实”分开，避免一个全局通配符把编造�
 
 ```bash
 python scripts/test_eval_metrics.py
+python scripts/test_fact_guard.py
 python scripts/rescore_v3.py                 # 旧 v2 输出离线重算
+python scripts/rescore_v32.py                # 现有 v3 输出用 v3.2 离线重算
 SEED=0 SAMPLES=30 bash scripts/eval_qwen35_pair.sh
+SEED=0 SAMPLES=30 STRICT_FACTS=1 bash scripts/eval_qwen35_pair.sh
 python scripts/report_eval.py eval_results/eval_v3_qwen3.5-4b-base-v3-s0_*.json eval_results/eval_v3_qwen3.5-4b-sft-v3-s0_*.json
 ```

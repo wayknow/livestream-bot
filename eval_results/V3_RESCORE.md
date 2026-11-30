@@ -1,5 +1,7 @@
 # Protocol v3 offline re-score (2026-11-26)
 
+> **Superseded for Qwen3.5 (2026-11-30)**: This file documents the v3.0 re-score of v2 generations and is retained as history. Current Qwen3.5 results use v3.2 (`eval_results/V32_RESULTS.md`), where 4B/9B base are 7/8 and SFT-v4 remains 8/8.
+
 ## Scope
 
 This is an **offline re-score** of the eight v2 generations. No model was re-generated. The prompt strings are unchanged (`prompt_version=livestream-v2`); the benchmark carries an explicit `facts` object with `null` for missing values. This supersedes the earlier 2026-11-25 re-score after fixes to decimal prices, discourse-number false positives, required-structure selection and claim matching.

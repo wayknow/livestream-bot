@@ -3,7 +3,7 @@
 > 本地微调实战总结（基于之前数字人直播和文案风格微调经验）
 > 硬件：Mac Mini M4, 24GB Unified Memory
 
-> **审计提示（2026-11-26）**：本报告记录的是 2026-08-28 的 SFT/DPO 阶段，保留为历史材料。旧 KTO/IPO 训练未生效，旧 8/8 和 180-token 结果均已作废。当前主线是 Qwen3.5-4B SFT-v4：v3 自动指标 8/8，但模板化仍重；证据见 [V3_SFT_V4_RESULTS.md](eval_results/V3_SFT_V4_RESULTS.md)。
+> **审计提示（2026-11-30）**：本报告记录的是 2026-08-28 的 SFT/DPO 阶段，保留为历史材料。旧 KTO/IPO 训练未生效，旧 8/8 和 180-token 结果均已作废。当前主线是 Qwen3.5-4B SFT-v4：v3.2 自动指标 8/8（幻觉 0.044/0.033），但模板化仍重，且出现过单条重复退化；证据见 [V32_RESULTS.md](eval_results/V32_RESULTS.md)。
 
 ---
 

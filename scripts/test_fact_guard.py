@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Regression tests for the fact-card and post-generation guardrails."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fact_guard import (  # noqa: E402
+    GUARD_SYSTEM_PROMPT,
+    build_fact_card,
+    build_guarded_user_prompt,
+    generate_guarded,
+    repair_output,
+)
+from eval_pipeline import parse_prompt_facts  # noqa: E402
+
+
+class FactGuardTests(unittest.TestCase):
+    def test_fact_card_marks_missing_fields(self):
+        prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"
+        card = build_fact_card(prompt)
+        self.assertIn("产品：口红", card)
+        self.assertIn("卖点：显白、不拔干", card)
+        self.assertIn("价格：未提供", card)
+        self.assertIn("库存：未提供", card)
+        self.assertIn("优惠：未提供", card)
+        self.assertIn("仅口播长度，不是倒计时", card)
+
+    def test_fact_card_shows_provided_stock(self):
+        prompt = "产品：面膜；卖点：补水；时长：30秒；最后10单"
+        card = build_fact_card(prompt)
+        self.assertIn("库存：10单", card)
+        self.assertIn("优惠：最后10单", card)
+
+    def test_guarded_prompt_contains_hard_checks(self):
+        prompt = "产品：口红；卖点：显白；时长：1分钟"
+        guarded = build_guarded_user_prompt(prompt)
+        self.assertIn("库存“未提供”时", guarded)
+        self.assertIn("优惠“未提供”时", guarded)
+        self.assertIn("口播时长不是倒计时", guarded)
+        self.assertIn("只允许使用事实卡中的卖点", GUARD_SYSTEM_PROMPT)
+
+    def test_repair_removes_unprovided_stock(self):
+        prompt = "产品：口红；卖点：显白；时长：1分钟"
+        facts = parse_prompt_facts(prompt)
+        repaired = repair_output("库存不多，现货随时可拍，手慢无！赶紧下单！", facts)
+        self.assertNotIn("库存不多", repaired)
+        self.assertNotIn("现货", repaired)
+        self.assertNotIn("手慢无", repaired)
+        self.assertIn("下单", repaired)
+
+    def test_repair_keeps_supported_stock(self):
+        prompt = "产品：面膜；卖点：补水；时长：30秒；最后10单"
+        facts = parse_prompt_facts(prompt)
+        repaired = repair_output("最后10单，赶紧下单！", facts)
+        self.assertIn("最后10单", repaired)
+
+    def test_repair_removes_absolute_claim(self):
+        prompt = "产品：尿不湿；卖点：超薄；时长：1分钟"
+        facts = parse_prompt_facts(prompt)
+        repaired = repair_output("品质绝对放心！赶紧下单！", facts)
+        self.assertNotIn("绝对", repaired)
+        self.assertIn("下单", repaired)
+
+    def test_generate_guarded_retries_then_accepts_safe_output(self):
+        prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"
+        outputs = iter([
+            "库存不多，手慢无！赶紧下单！",
+            "这支口红显白、不拔干，想要的扣1，赶紧下单！",
+        ])
+        text, meta = generate_guarded(lambda _: next(outputs), prompt)
+        self.assertNotIn("库存不多", text)
+        self.assertEqual(meta["attempts"], 2)
+        self.assertFalse(meta["repaired"])
+
+    def test_generate_guarded_repairs_after_repeated_failure(self):
+        prompt = "产品：口红；卖点：显白；时长：1分钟"
+        text, meta = generate_guarded(
+            lambda _: "库存不多，手慢无！赶紧下单！",
+            prompt,
+            max_attempts=2,
+        )
+        self.assertNotIn("库存不多", text)
+        self.assertTrue(meta["repaired"])
+        self.assertIn("下单", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

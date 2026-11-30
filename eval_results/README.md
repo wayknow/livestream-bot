@@ -1,103 +1,45 @@
 # Evaluation reports
 
-## Current conclusion (2026-11-26)
+## 当前结论（2026-11-30，v3.2）
 
-The authoritative result is now [`V3_SFT_V4_RESULTS.md`](V3_SFT_V4_RESULTS.md):
+权威结果：[`V32_RESULTS.md`](V32_RESULTS.md)。协议：[`V3_PROTOCOL.md`](V3_PROTOCOL.md)。
 
-- `Qwen3.5-4B + SFT-v4` passes **8/8** v3 targets on 30 prompts with seed 0 and seed 1.
-- Hallucination rate falls from `0.539` (base) to `0.011` / `0.000`; structure coverage rises from `0.588` to `0.987` / `0.976`.
-- Qwen3.5-9B base is `6/8` under the same v3 prompt (`structure=0.657`, `hallucination=0.611`).
-- The result is not production-ready: SFT sentence uniqueness is only 46.3% and mean pairwise similarity is 0.582, versus 94.3% and 0.244 for the base model.
+| 模型 | 目标 | 结构 | 幻觉 | 说明 |
+|---|---:|---:|---:|---|
+| Qwen3.5-4B base | 7/8 | 0.845 | 0.729 | 会编库存/促销 |
+| Qwen3.5-4B SFT-v4 s0 | 8/8 | 0.987 | 0.044 | 模板化仍重 |
+| Qwen3.5-4B SFT-v4 s1 | 8/8 | 0.976 | 0.033 | 模板化仍重 |
+| Qwen3.5-9B base | 7/8 | 1.000 | 0.696 | 事实约束失败 |
 
-Use these four reports as the current comparison set:
+v3.2 修正了 v3.1 的 claim 漏检：`现货`、`手慢无`、`断货`、`抢完`、`限时福利` 等泛化表达现在也按事实轨校验；库存已给明确数量时，`断货/售罄/没货/缺货` 计为 contradiction。
 
-- `eval_v3_qwen3.5-4b-base-v3-s0_20261126_160315.json` — 6/8
-- `eval_v3_qwen3.5-4b-sft-v3-s0_20261126_160739.json` — 8/8
-- `eval_v3_qwen3.5-4b-sft-v3-s1_20261126_162147.json` — 8/8
-- `eval_v3_qwen3.5-9b-base-v3-s0_20261126_163503.json` — 6/8
+## 当前报告
 
-After the stock-unit fix (`最后45条/18张/40袋/20台/70包`), all current reports were re-scored from their saved outputs with `scripts/rescore_saved_reports.py`. Their original `timestamp` and generation parameters are preserved, and `rescored_at` / `source_evaluator_sha256` record the re-score. No model was regenerated.
+- `eval_v32_rescore_qwen3.5-4b-base-v32_20261130_180214.json`
+- `eval_v32_rescore_qwen3.5-4b-sft-v32_20261130_180214.json`
+- `eval_v32_rescore_qwen3.5-4b-sft-v32-s1_20261130_180214.json`
+- `eval_v32_rescore_qwen3.5-9b-base-v32_20261130_180214.json`
+- `eval_v3_qwen3.5-4b-base-v32-s0-guard_20261130_174521.json`
+- `eval_v3_qwen3.5-4b-sft-v32-s0-guard_20261130_175330.json`
+- `eval_v3_qwen3.5-9b-base-v32-guard-s0_20261130_182905.json`
 
-## v1 reports (invalid for conclusions)
+只比较 `metric_version`、`prompt_version`、`benchmark_sha256` 和 `generation_params` 都相同的报告。`livestream-v3` 与 `livestream-v3.2-guard` 不能混比。
 
-All `eval_*.json` files dated before 2026-11-24 use the old evaluator
-(`metric_version` absent). They are kept only for history. Known problems:
+## 历史结果
 
-- KTO numbers were cherry-picked across different runs.
-- The README "DPO" column came from an SFT v7 report, not a DPO model.
-- Hallucination only counted negative or `>10000` numbers, so `0.000` was
-  almost guaranteed.
-- The "LLM judge" fell back to a rule-based scorer.
-- Base/SFT/KTO were evaluated with different sample counts and prompts.
+- v3.1 / SFT-v4：`V3_SFT_V4_RESULTS.md`。其 0.011/0.000 幻觉是 v3.1 漏检，已被 v3.2 的 0.044/0.033 取代。
+- v3 离线重算：`V3_RESCORE.md`。
+- v2：`V2_RESULTS.md`。有句长目标和数字型幻觉检测问题，仅保留作历史。
+- v1：2026-11-24 之前的报告无效，KTO 数字由多次运行拼接，不能用于结论。
 
-Do not use these files to support an 8/8 claim.
+## 复现
 
-## Superseded v2 runs (2026-11-24)
+```bash
+python scripts/test_eval_metrics.py
+python scripts/test_fact_guard.py
+python scripts/rescore_v32.py
 
-The three `20261124_*` v2 reports used a manual prompt string and
-`max_tokens=180`. All 30 base outputs reached the token limit, and 21/90
-outputs contained fake `用户/助手` turns. They are retained for history only and
-must not be compared with the 2026-11-25 reports.
-
-## v2 generation reports (2026-11-25)
-
-Formal reports use the Qwen chat template, `max_tokens=300`, the same 30-prompt
-benchmark and the same sampling parameters. Each report records:
-
-- `metric_version: "2.0"` and `prompt_version: "livestream-v2"`
-- `system_prompt` and `generation_params`
-- `git_commit`, `git_dirty` and `evaluator_sha256`
-- `benchmark_sha256`
-- `model_path`, `adapter_path`, `judge_model`
-- per-sample `hallucinated_numbers`
-- `targets` and `target_checks`
-
-Only compare reports with the same `metric_version`, `prompt_version`,
-`benchmark_sha256` and `generation_params`. `scripts/eval_pipeline.py --compare`
-prints a warning when any of these differ.
-
-## Current reports
-
-- `eval_v2_base-3b_20261125_141655.json` — 3/9
-- `eval_v2_kto-3b_20261125_142209.json` — 4/9
-- `eval_v2_ipo-3b_20261125_143140.json` — 4/9
-- `eval_v2_dpo-3b_20261125_143524.json` — 4/9
-- `eval_v2_base-7b_20261125_144233.json` — 5/9
-- `eval_v2_sft-7b_20261125_145245.json` — 4/9
-- `eval_v2_qwen3.5-4b_20261125_153905.json` — 4/9
-- `eval_v2_qwen3.5-9b_20261125_162618.json` — 4/9
-
-These reports remain the source of the saved model outputs, but their v2 targets included the retired average-sentence-length goal and a numeric-only hallucination check. Use them for generation provenance, not for current target counts.
-
-Summary and caveats: [`V2_RESULTS.md`](V2_RESULTS.md).
-
-## Current v3 reports (offline re-score)
-
-`scripts/rescore_v3.py` re-scores the saved v2 outputs with metric protocol v3. No model was regenerated.
-
-- `metric_version: "3.0"`; source `prompt_version: "livestream-v2"`
-- Average sentence length is diagnostic only and is not in `targets` or `target_checks`.
-- Style metrics use typed slot normalisation for price/stock values.
-- Hallucination uses raw output plus the benchmark `facts` table; missing values are `null` and are never wildcarded for grounding.
-- Ten hand-written gold responses in `data/gold_scripts.jsonl` pass 8/8 targets.
-
-Reports:
-
-- `eval_v3_rescore_base-3b_20261126_152359.json` — 4/8
-- `eval_v3_rescore_kto-3b_20261126_152359.json` — 4/8
-- `eval_v3_rescore_ipo-3b_20261126_152359.json` — 4/8
-- `eval_v3_rescore_dpo-3b_20261126_152359.json` — 4/8
-- `eval_v3_rescore_base-7b_20261126_152359.json` — 4/8
-- `eval_v3_rescore_sft-7b_20261126_152359.json` — 4/8
-- `eval_v3_rescore_qwen3.5-4b_20261126_152359.json` — 6/8
-- `eval_v3_rescore_qwen3.5-9b_20261126_152359.json` — 6/8
-
-This is the latest offline re-score: after fixing decimal prices, discourse numbers, conditional structure and claim matching, Qwen3.5-4B and 9B are both 6/8. These files still use `prompt_version=livestream-v2` and must not be mixed with the new v3 generation reports.
-
-## SFT-v4 checkpoint reports
-
-- `eval_v3_qwen3.5-4b-sft200-v3-s0_20261126_161232.json` — 8/8
-- `eval_v3_qwen3.5-4b-sft300-v3-s0_20261126_161657.json` — 8/8
-- final `eval_v3_qwen3.5-4b-sft-v3-s0_20261126_160739.json` — 8/8, selected for lower hallucination and pairwise similarity
-
-Summary: [`V3_RESCORE.md`](V3_RESCORE.md).
+PYTHON=/Users/xiaoxiao/miniconda3/envs/mlx/bin/python \
+  SEED=0 SAMPLES=30 MAX_TOKENS=300 STRICT_FACTS=1 \
+  bash scripts/eval_qwen35_pair.sh
+```
