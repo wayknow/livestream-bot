@@ -1,0 +1,384 @@
+[
+  {
+    "path": "data/sft_v4/train.jsonl",
+    "sample_count": 600,
+    "sentence_count": 7200,
+    "unique_sentences": 534,
+    "unique_sentence_ratio": 0.0742,
+    "repeated_sentences": 7025,
+    "repeated_sentence_share": 0.9757,
+    "cross_product_templates": 38,
+    "cross_product_template_ratio": 0.0712,
+    "opener_count": 600,
+    "unique_openers": 3,
+    "opener_unique_ratio": 0.005,
+    "top_template": "这款<PRODUCT>主打<POINT>",
+    "top_template_count": 600,
+    "top_template_share": 0.0833,
+    "top_opener": "今天简单聊聊<PRODUCT>",
+    "top_opener_count": 228,
+    "top_opener_share": 0.38,
+    "most_common_templates": [
+      {
+        "template": "这款<PRODUCT>主打<POINT>",
+        "count": 600,
+        "share": 0.0833
+      },
+      {
+        "template": "喜欢就赶紧下单吧",
+        "count": 526,
+        "share": 0.0731
+      },
+      {
+        "template": "还有<POINT>、<POINT>，用着很省心",
+        "count": 395,
+        "share": 0.0549
+      },
+      {
+        "template": "价格以直播间为准，喜欢的别错过",
+        "count": 348,
+        "share": 0.0483
+      },
+      {
+        "template": "平时<NUM>元，直播间只要<NUM>元，太香了",
+        "count": 234,
+        "share": 0.0325
+      },
+      {
+        "template": "今天简单聊聊<PRODUCT>",
+        "count": 228,
+        "share": 0.0317
+      },
+      {
+        "template": "赶紧拍下，别犹豫",
+        "count": 227,
+        "share": 0.0315
+      },
+      {
+        "template": "想要的在公屏打想要",
+        "count": 216,
+        "share": 0.03
+      },
+      {
+        "template": "是不是很心动呢",
+        "count": 210,
+        "share": 0.0292
+      },
+      {
+        "template": "对不对",
+        "count": 207,
+        "share": 0.0288
+      },
+      {
+        "template": "今天给大家带来<PRODUCT>",
+        "count": 206,
+        "share": 0.0286
+      },
+      {
+        "template": "还有<POINT>，用着很省心",
+        "count": 205,
+        "share": 0.0285
+      },
+      {
+        "template": "这种感觉太折磨人了",
+        "count": 203,
+        "share": 0.0282
+      },
+      {
+        "template": "听懂的扣<NUM>",
+        "count": 203,
+        "share": 0.0282
+      },
+      {
+        "template": "每次遇到都特别尴尬",
+        "count": 202,
+        "share": 0.0281
+      },
+      {
+        "template": "想要的扣<NUM>，让我看看",
+        "count": 201,
+        "share": 0.0279
+      },
+      {
+        "template": "听我说，姐妹们看过来",
+        "count": 199,
+        "share": 0.0276
+      },
+      {
+        "template": "想要的打想要，我给你们留",
+        "count": 196,
+        "share": 0.0272
+      },
+      {
+        "template": "很多人因此不敢出门",
+        "count": 195,
+        "share": 0.0271
+      },
+      {
+        "template": "购物车已经上好，马上去拍",
+        "count": 193,
+        "share": 0.0268
+      }
+    ],
+    "gate_failures": [
+      "unique_sentence_ratio 0.074 < 0.600",
+      "repeated_sentence_share 0.976 > 0.250",
+      "opener_unique_ratio 0.005 < 0.800",
+      "top_template_share 0.083 > 0.020"
+    ]
+  },
+  {
+    "path": "data/sft_v5/train.jsonl",
+    "sample_count": 600,
+    "sentence_count": 7200,
+    "unique_sentences": 575,
+    "unique_sentence_ratio": 0.0799,
+    "repeated_sentences": 6916,
+    "repeated_sentence_share": 0.9606,
+    "cross_product_templates": 62,
+    "cross_product_template_ratio": 0.1078,
+    "opener_count": 600,
+    "unique_openers": 6,
+    "opener_unique_ratio": 0.01,
+    "top_template": "喜欢的可以先收藏",
+    "top_template_count": 244,
+    "top_template_share": 0.0339,
+    "top_opener": "今天聊聊<PRODUCT>吧",
+    "top_opener_count": 132,
+    "top_opener_share": 0.22,
+    "most_common_templates": [
+      {
+        "template": "喜欢的可以先收藏",
+        "count": 244,
+        "share": 0.0339
+      },
+      {
+        "template": "有需要再看一眼",
+        "count": 234,
+        "share": 0.0325
+      },
+      {
+        "template": "喜欢的赶紧拍下吧",
+        "count": 234,
+        "share": 0.0325
+      },
+      {
+        "template": "很多人都有这个烦恼啊",
+        "count": 207,
+        "share": 0.0288
+      },
+      {
+        "template": "对不对",
+        "count": 205,
+        "share": 0.0285
+      },
+      {
+        "template": "有没有同感",
+        "count": 204,
+        "share": 0.0283
+      },
+      {
+        "template": "是不是很心动",
+        "count": 191,
+        "share": 0.0265
+      },
+      {
+        "template": "点击下方链接，赶紧下单",
+        "count": 185,
+        "share": 0.0257
+      },
+      {
+        "template": "看中的打想要",
+        "count": 167,
+        "share": 0.0232
+      },
+      {
+        "template": "想要的在公屏打想要",
+        "count": 159,
+        "share": 0.0221
+      },
+      {
+        "template": "想要的先扣<NUM>",
+        "count": 157,
+        "share": 0.0218
+      },
+      {
+        "template": "它把<POINT>做到了位",
+        "count": 155,
+        "share": 0.0215
+      },
+      {
+        "template": "购物车已经上好，马上去拍",
+        "count": 151,
+        "share": 0.021
+      },
+      {
+        "template": "家人们，先别划走",
+        "count": 150,
+        "share": 0.0208
+      },
+      {
+        "template": "家人们，看到这里先别走",
+        "count": 149,
+        "share": 0.0207
+      },
+      {
+        "template": "这事儿确实挺闹心啊",
+        "count": 148,
+        "share": 0.0206
+      },
+      {
+        "template": "听懂的扣<NUM>",
+        "count": 146,
+        "share": 0.0203
+      },
+      {
+        "template": "价格以直播间为准",
+        "count": 145,
+        "share": 0.0201
+      },
+      {
+        "template": "听我说，姐妹们看过来",
+        "count": 144,
+        "share": 0.02
+      },
+      {
+        "template": "还有<POINT>、<POINT>，这一点很实用",
+        "count": 141,
+        "share": 0.0196
+      }
+    ],
+    "gate_failures": [
+      "unique_sentence_ratio 0.080 < 0.600",
+      "repeated_sentence_share 0.961 > 0.250",
+      "opener_unique_ratio 0.010 < 0.800",
+      "top_template_share 0.034 > 0.020"
+    ]
+  },
+  {
+    "path": "data/sft_v6/train.jsonl",
+    "sample_count": 600,
+    "sentence_count": 5912,
+    "unique_sentences": 1298,
+    "unique_sentence_ratio": 0.2196,
+    "repeated_sentences": 4879,
+    "repeated_sentence_share": 0.8253,
+    "cross_product_templates": 115,
+    "cross_product_template_ratio": 0.0886,
+    "opener_count": 600,
+    "unique_openers": 540,
+    "opener_unique_ratio": 0.9,
+    "top_template": "价格以直播间为准，先看好规格",
+    "top_template_count": 102,
+    "top_template_share": 0.0173,
+    "top_opener": "同样花钱，有的<PRODUCT>一用就别扭，是不是很亏",
+    "top_opener_count": 16,
+    "top_opener_share": 0.0267,
+    "most_common_templates": [
+      {
+        "template": "价格以直播间为准，先看好规格",
+        "count": 102,
+        "share": 0.0173
+      },
+      {
+        "template": "今天不绕弯，<PRODUCT>的优点和边界都讲啦",
+        "count": 96,
+        "share": 0.0162
+      },
+      {
+        "template": "这个思路，是不是很实用啊",
+        "count": 95,
+        "share": 0.0161
+      },
+      {
+        "template": "姐妹们会在意这个吗",
+        "count": 93,
+        "share": 0.0157
+      },
+      {
+        "template": "具体价格看直播间，别急着拍错",
+        "count": 90,
+        "share": 0.0152
+      },
+      {
+        "template": "这个细节是不是很容易忽略",
+        "count": 88,
+        "share": 0.0149
+      },
+      {
+        "template": "说实话，这点真的加分",
+        "count": 84,
+        "share": 0.0142
+      },
+      {
+        "template": "听到这里，有没有同感呢",
+        "count": 84,
+        "share": 0.0142
+      },
+      {
+        "template": "今天把<PRODUCT>拆开讲，省得大家踩坑啊",
+        "count": 83,
+        "share": 0.014
+      },
+      {
+        "template": "这个差别真的明显吧",
+        "count": 81,
+        "share": 0.0137
+      },
+      {
+        "template": "想要的马上扣<NUM>，我让助理挂链接啊",
+        "count": 81,
+        "share": 0.0137
+      },
+      {
+        "template": "我更看重<POINT>，这一步最影响体验",
+        "count": 80,
+        "share": 0.0135
+      },
+      {
+        "template": "这点是真的省心啊",
+        "count": 80,
+        "share": 0.0135
+      },
+      {
+        "template": "这个设计真的实用啊",
+        "count": 79,
+        "share": 0.0134
+      },
+      {
+        "template": "想了解的马上扣<NUM>，链接在下面啊",
+        "count": 78,
+        "share": 0.0132
+      },
+      {
+        "template": "这个<PRODUCT>，我想从最影响体验的地方讲起呢",
+        "count": 77,
+        "share": 0.013
+      },
+      {
+        "template": "这一点是不是很关键",
+        "count": 77,
+        "share": 0.013
+      },
+      {
+        "template": "想要这个规格的，赶紧扣<NUM>吧",
+        "count": 76,
+        "share": 0.0129
+      },
+      {
+        "template": "是不是说到你平时最烦的地方了",
+        "count": 75,
+        "share": 0.0127
+      },
+      {
+        "template": "需要的马上扣<NUM>，我给你们留啊",
+        "count": 74,
+        "share": 0.0125
+      }
+    ],
+    "gate_failures": [
+      "unique_sentence_ratio 0.220 < 0.600",
+      "repeated_sentence_share 0.825 > 0.250"
+    ]
+  }
+]

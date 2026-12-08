@@ -1,0 +1,2259 @@
+{
+  "model_name": "qwen3.5-4b-sft-v6-old-v32-r1-guard-s0",
+  "timestamp": "2026-12-07T15:17:01.960498",
+  "metric_version": "3.2",
+  "prompt_version": "livestream-v3.2-guard-r1",
+  "system_prompt": "你是一位抖音直播带货话术专家。你的风格特征：\n①短句为主，每句不超过15字\n②互动句占比控制在30%–50%，不要每句都喊\"扣1\"\n③结构：痛点场景→解决方案→价格说明→行动指令；有库存或限时信息时才做紧迫感\n④情绪递进：平静→兴奋→急促\n⑤口头禅：家人们、真的绝了、听我说、有没有\n⑥价格、数量、库存、时间、优惠等具体信息只能来自用户输入；用户没给就省略，或说\"价格以直播间为准\"。\n\n【事实约束（最高优先级，覆盖风格要求）】\n1. 事实卡中标记为“未提供”的字段，禁止猜测、补全或改写。\n2. 库存未提供：禁止“库存不多/告急/紧张/有限”“最后X单/仅剩/只剩”“现货/下架/售罄/手慢无/手慢拍大腿/卖完/断货/补货/抢完”等库存或抢购表达。\n3. 价格未提供：只能说“价格以直播间为准”，禁止任何数字价格、原价、折扣价。\n4. 优惠未提供：禁止“限时/倒计时/秒杀/抢购/福利/半价/折扣/立减/买X送X/赠品/截止/恢复原价”等促销表达。即使只提供“限时优惠/限时半价”，也不得编造具体倒计时数字或截止时间，除非事实卡明确给出。\n5. 口播时长不是促销截止时间：不得把“时长1分钟/30秒”写成“倒计时1分钟/最后30秒”。\n6. 禁止“绝对/唯一/保证/第一/全网最低/百分百”等绝对化用语。\n7. 只允许使用事实卡中的卖点，不要新增产品功效。\n8. 宁可少说，也不要补一个事实卡里没有的数字、库存或优惠。\n9. 禁止连续重复同一短语或句子；同一个卖点讲一遍即可，整段话术要短而完整。\n",
+  "model_path": "/Users/xiaoxiao/work/finetuning/models/Qwen3.5-4B",
+  "adapter_path": "adapters/qwen3.5-4b-sft-v6",
+  "judge_model": null,
+  "generation_params": {
+    "max_tokens": 300,
+    "temp": 0.7,
+    "top_p": 0.9,
+    "seed": 0,
+    "enable_thinking": false,
+    "strict_facts": true
+  },
+  "git_commit": "fadcb5a3a09bd614e61098c31c52d040510680f0",
+  "git_dirty": true,
+  "evaluator_sha256": "d0a7f07bffd116280fd9d779ead9bc6112014735d0c08ebc116e1a0ccb6d2698",
+  "benchmark_size": 30,
+  "benchmark_sha256": "284715c91661e1b32ee0d26d144ed3f30760f2ce849991c3ec85f47de7c8f246",
+  "targets": {
+    "interactive_sentence_ratio": {
+      "label": "互动句占比",
+      "lower": 0.3,
+      "upper": 0.6
+    },
+    "spoken_ratio": {
+      "label": "口语词占比",
+      "lower": 0.02
+    },
+    "structure_coverage": {
+      "label": "结构覆盖(必需模块)",
+      "lower": 0.75
+    },
+    "selling_point_coverage": {
+      "label": "卖点覆盖率",
+      "lower": 0.8
+    },
+    "hallucination_rate": {
+      "label": "幻觉率",
+      "upper": 0.1
+    },
+    "emotion_progression": {
+      "label": "情绪递进(0-5)",
+      "lower": 3.5,
+      "min_pass_rate": 0.7
+    },
+    "catchphrase_repeat": {
+      "label": "口头禅重复度",
+      "upper": 0.3
+    },
+    "fluency_score": {
+      "label": "流畅度(0-5)",
+      "lower": 3.5
+    }
+  },
+  "target_checks": {
+    "interactive_sentence_ratio": true,
+    "spoken_ratio": true,
+    "structure_coverage": true,
+    "selling_point_coverage": true,
+    "hallucination_rate": true,
+    "emotion_progression": true,
+    "catchphrase_repeat": true,
+    "fluency_score": true
+  },
+  "sample_results": [
+    {
+      "benchmark_id": "B001",
+      "category": "美妆",
+      "scene": "开场暖场",
+      "prompt": "产品：口红；卖点：显白、不拔干；时长：1分钟",
+      "facts": {
+        "product": "口红",
+        "selling_points": [
+          "显白",
+          "不拔干"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买口红，最怕上妆发灰，是不是踩坑踩怕了？今天把口红拆开讲，省得大家踩坑啊。我更看重显白，这一步最影响体验。另外不拔干，日常场景都能接住。这一点是不是很关键？姐妹们，这种场景是不是很常见呢？价格以直播间为准，先看好规格。我会直接看这个细节。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 14.8,
+        "spoken_ratio": 0.0301,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 133,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B002",
+      "category": "美妆",
+      "scene": "逼单成交",
+      "prompt": "产品：面膜；卖点：急救补水、玻尿酸；时长：30秒；强调最后10单",
+      "facts": {
+        "product": "面膜",
+        "selling_points": [
+          "急救补水",
+          "玻尿酸"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": 10,
+        "stock_unit": "单",
+        "promotion": [
+          "最后10单"
+        ]
+      },
+      "output": "先问一句，痘印明显是不是很烦？今天把面膜拆开讲，省得大家踩坑啊。我更看重急救补水，这一步最影响体验。另外玻尿酸也补齐了，用着很顺手。这一点是不是很关键？对不对，姐妹们？到手就要看这个细节。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 13.5,
+        "spoken_ratio": 0.0278,
+        "structure_coverage": 0.75,
+        "structure_completeness": 3.8,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "限时福利"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.7,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 108,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B003",
+      "category": "美妆",
+      "scene": "痛点切入",
+      "prompt": "产品：防晒霜；卖点：SPF50+、3秒成膜、不油腻；时长：2分钟；目标人群：油皮女生",
+      "facts": {
+        "product": "防晒霜",
+        "selling_points": [
+          "SPF50+",
+          "3秒成膜",
+          "不油腻"
+        ],
+        "duration": "2分钟",
+        "audience": "油皮女生",
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买防晒霜总遇到痘印，是不是还没解决？这款防晒霜，重点不是堆参数，而是解决问题啊。它把SPF50+、3秒成膜、不油腻放在一起。实际用下来，看起来自然很多。这一点是不是很关键？姐妹们，这种场景是不是很常见呢？到手确实舒服啊。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 15.5,
+        "spoken_ratio": 0.0323,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 124,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B004",
+      "category": "美妆",
+      "scene": "成分科普",
+      "prompt": "产品：抗皱面霜；卖点：玻色因、7天淡纹；时长：1分钟；专业科普风格",
+      "facts": {
+        "product": "抗皱面霜",
+        "selling_points": [
+          "玻色因",
+          "7天淡纹"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买抗皱面霜，先看你怕不怕痘印遮不住。今天说清楚抗皱面霜，先看你怕不怕痘印遮不住。先看玻色因，这是核心基础。再看7天淡纹，日常场景都能接住。姐妹们会在意这个吗？姐妹们，这种场景是不是很常见呢？到手实际体验会更直接呢。价格以直播间为准，先看好规格。姐妹们，这种场景是不是很常见呢？说实话，这点真的加分。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.364,
+        "avg_sentence_len": 14.8,
+        "spoken_ratio": 0.0307,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 11,
+        "char_count": 163,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/11 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B005",
+      "category": "美妆",
+      "scene": "对比种草",
+      "prompt": "产品：粉底液；卖点：持妆12小时、不卡粉；时长：1分钟；对比其他品牌",
+      "facts": {
+        "product": "粉底液",
+        "selling_points": [
+          "持妆12小时",
+          "不卡粉"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "忙起来的时候被看起来就很关键，是不是特别消耗人啊？今天说清楚，粉底液到底适合什么人吧。我更看重持妆12小时，这一步最影响体验。另外不卡粉也补齐了，妆面干净多了。这一点是不是很关键？对比完就明白，真正省心的是这些细节啦。姐妹们，这种场景是不是很常见呢？价格以直播间为准，先看好规格。想了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 17.3,
+        "spoken_ratio": 0.0513,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 156,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B006",
+      "category": "数码",
+      "scene": "开场暖场",
+      "prompt": "产品：蓝牙耳机；卖点：主动降噪、续航30小时；时长：1分钟",
+      "facts": {
+        "product": "蓝牙耳机",
+        "selling_points": [
+          "主动降噪",
+          "续航30小时"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买蓝牙耳机，最怕续航太短，是不是还没找到人就电量太低？这款蓝牙耳机，重点不是堆参数，而是解决问题啊。我更看重主动降噪，这一步最影响体验。另外续航30小时还有姐妹们？这点很容易被忽略。姐妹们，这种场景是不是很常见呢？实际体验会更直接呢。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 16.4,
+        "spoken_ratio": 0.0305,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 131,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B007",
+      "category": "数码",
+      "scene": "逼单成交",
+      "prompt": "产品：充电宝；卖点：20000mAh、快充、轻便；时长：30秒；强调限时优惠",
+      "facts": {
+        "product": "充电宝",
+        "selling_points": [
+          "20000mAh",
+          "快充",
+          "轻便"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": [
+          "限时优惠"
+        ]
+      },
+      "output": "先问一句，续航太短是不是很烦？今天不绕弯，充电宝的优点和边界都讲啦。我更看重20000mAh，这一步最影响体验。另外快充还有轻便也补齐了，续航很持久。姐妹们会在意这个吗？姐妹们，这种场景是不是很常见呢？我会直接看这个细节。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 15.9,
+        "spoken_ratio": 0.0315,
+        "structure_coverage": 0.6,
+        "structure_completeness": 3.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "价格锚定",
+          "限时福利"
+        ],
+        "structure_order_score": 0.5,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 127,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B008",
+      "category": "数码",
+      "scene": "痛点切入",
+      "prompt": "产品：手机壳；卖点：防摔、颜值高、无线充电兼容；时长：1分钟",
+      "facts": {
+        "product": "手机壳",
+        "selling_points": [
+          "防摔",
+          "颜值高",
+          "无线充电兼容"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买手机壳，先看你怕不怕手机壳滑落。这款手机壳，重点不是堆参数，而是解决问题啊。先看防摔，这是最核心的一步。再加上颜值高还有无线充电兼容，日常场景都能接住。这一点是不是很关键？姐妹，这个点是不是很重要啊？这一步真的很关键呢。价格以直播间为准，先看好规格。想了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.333,
+        "avg_sentence_len": 15.8,
+        "spoken_ratio": 0.0423,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 142,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B009",
+      "category": "数码",
+      "scene": "场景种草",
+      "prompt": "产品：智能手表；卖点：心率监测、运动模式、7天续航；时长：2分钟；健身党",
+      "facts": {
+        "product": "智能手表",
+        "selling_points": [
+          "心率监测",
+          "运动模式",
+          "7天续航"
+        ],
+        "duration": "2分钟",
+        "audience": "健身党",
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "老办法和新思路差在哪，是不是该对比一下啊？今天聊智能手表，先给一个明确结论吧。我更看重心率监测，这一步最影响体验。另外运动模式还有7天续航也补齐了，洗稿就不容易了。姐妹们，这种场景是不是很常见呢？到手确实舒服啊。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.429,
+        "avg_sentence_len": 17.4,
+        "spoken_ratio": 0.0574,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 7,
+        "char_count": 122,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/7 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B010",
+      "category": "数码",
+      "scene": "对比种草",
+      "prompt": "产品：机械键盘；卖点：热插拔、RGB灯效、静音轴；时长：1分钟；对比薄膜键盘",
+      "facts": {
+        "product": "机械键盘",
+        "selling_points": [
+          "热插拔",
+          "RGB灯效",
+          "静音轴"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "先问一句，桌面太凉怎么办？这种场景，确实挺让人头疼的。这款机械键盘，重点不是堆参数，而是解决问题啊。先看热插拔，这点很容易被忽略。再看RGB灯效，日常场景都能接住。最后静音轴，日常场景都能接住。这一点是不是很关键？姐妹，这种场景是不是很常见呢？价格以直播间为准，先看好规格。姐妹，这种场景是不是很常见呢？说实话，这点真的加分。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.333,
+        "avg_sentence_len": 14.8,
+        "spoken_ratio": 0.0282,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 0.5,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.7,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 12,
+        "char_count": 177,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/12 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B011",
+      "category": "食品",
+      "scene": "开场暖场",
+      "prompt": "产品：零食大礼包；卖点：10袋装、网红爆款、独立包装；时长：1分钟",
+      "facts": {
+        "product": "零食大礼包",
+        "selling_points": [
+          "10袋装",
+          "网红爆款",
+          "独立包装"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "有没有人，一遇到零食不顶饱就想换款？这个零食大礼包，我想从最影响体验的地方讲起呢。先看10袋装，这是最核心的一步。再加上网红爆款，日常场景都能接住。这一点是不是很关键？姐妹，这种场景是不是很熟悉啊？说实话，这点真的加分。想了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 15.8,
+        "spoken_ratio": 0.0397,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 0.667,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 126,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B012",
+      "category": "食品",
+      "scene": "逼单成交",
+      "prompt": "产品：螺蛳粉；卖点：正宗柳州味、料足、3分钟速食；时长：30秒；最后50单",
+      "facts": {
+        "product": "螺蛳粉",
+        "selling_points": [
+          "正宗柳州味",
+          "料足",
+          "3分钟速食"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": 50,
+        "stock_unit": "单",
+        "promotion": [
+          "最后50单"
+        ]
+      },
+      "output": "买螺蛳粉，先看你怕不怕螺蛳味。这款螺蛳粉，重点不是堆参数，而是解决问题啊。先看正宗柳州味，这是最核心的一步。再加上料足还有3分钟速食，追剧很解馋。姐妹们会在意这个吗？姐妹们，这种场景是不是很常见呢？原价多少，看大家平时愿意出什么预算呢。价格以直播间为准，先看好规格。实际体验会更直接呢。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.3,
+        "avg_sentence_len": 15.9,
+        "spoken_ratio": 0.0314,
+        "structure_coverage": 0.75,
+        "structure_completeness": 3.8,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "限时福利"
+        ],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 10,
+        "char_count": 159,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B013",
+      "category": "食品",
+      "scene": "痛点切入",
+      "prompt": "产品：代餐奶昔；卖点：低卡、饱腹感强、6种口味；时长：1分钟；减肥党",
+      "facts": {
+        "product": "代餐奶昔",
+        "selling_points": [
+          "低卡",
+          "饱腹感强",
+          "6种口味"
+        ],
+        "duration": "1分钟",
+        "audience": "减肥党",
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买代餐奶昔，最怕口感太柴一直没解决，是不是啊？先看这个代餐奶昔，它的思路挺明确呢。先看低卡，这点很容易被忽略。再看饱腹感强，日常场景都能接住。另外6种口味也补齐了，日常场景都能接住。姐妹们会在意这个吗？对不对，姐妹们？我会直接看这个细节。想了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 15.0,
+        "spoken_ratio": 0.037,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 135,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B014",
+      "category": "食品",
+      "scene": "场景种草",
+      "prompt": "产品：坚果礼盒；卖点：每日一袋、7种坚果、无添加；时长：1分钟；送礼场景",
+      "facts": {
+        "product": "坚果礼盒",
+        "selling_points": [
+          "每日一袋",
+          "7种坚果",
+          "无添加"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "送朋友，最怕礼盒干巴巴，是不是啊？今天把坚果礼盒拆开讲，省得大家踩坑啊。先看每日一袋，日常场景都能接住。再看7种坚果，早餐很方便。还有无添加，日常场景都能接住。这一点是不是很关键？对不对，姐妹们？价格以直播间为准，先看好规格。实际体验会更直接呢。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.4,
+        "avg_sentence_len": 13.9,
+        "spoken_ratio": 0.0288,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 10,
+        "char_count": 139,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B015",
+      "category": "食品",
+      "scene": "对比种草",
+      "prompt": "产品：酸奶；卖点：0蔗糖、高蛋白、活菌；时长：1分钟；对比普通酸奶",
+      "facts": {
+        "product": "酸奶",
+        "selling_points": [
+          "0蔗糖",
+          "高蛋白",
+          "活菌"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "普通酸奶，早餐来不及是不是很亏？今天把酸奶拆开讲，省得大家踩坑啊。先看0蔗糖，这是最核心的一步。再加上高蛋白还有活菌，早餐很方便。姐妹们会在意这个吗？姐妹们，这种场景是不是很常见呢？具体价格看直播间，别急着拍错。说实话，这点真的加分。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 14.8,
+        "spoken_ratio": 0.0301,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 133,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B016",
+      "category": "家居",
+      "scene": "开场暖场",
+      "prompt": "产品：收纳盒；卖点：多层分类、透明可视、可折叠；时长：1分钟",
+      "facts": {
+        "product": "收纳盒",
+        "selling_points": [
+          "多层分类",
+          "透明可视",
+          "可折叠"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买收纳盒，先看底层够不够多，是不是多层分类。今天说清楚，收纳盒到底适合什么人吧。先看多层分类，这是最核心的一步。再加上透明可视，看着很清爽。姐妹们会在意这个吗？先看好规格，再看细节吧。姐妹们，这种场景是不是很常见呢？具体价格看直播间，别急着拍错。实际体验会更直接呢。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.4,
+        "avg_sentence_len": 14.7,
+        "spoken_ratio": 0.034,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 0.667,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 10,
+        "char_count": 147,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B017",
+      "category": "家居",
+      "scene": "逼单成交",
+      "prompt": "产品：洗衣液；卖点：亮白增艳、99%除菌、母婴适用；时长：30秒；买2送1",
+      "facts": {
+        "product": "洗衣液",
+        "selling_points": [
+          "亮白增艳",
+          "99%除菌",
+          "母婴适用"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": [
+          "买2送1"
+        ]
+      },
+      "output": "姐妹们，洗衣机太脏是不是真的很难忽略？这款洗衣液，重点不是堆参数，而是解决问题啊。核心卖点就这些：亮白增艳、99%除菌、母婴适用。不是只堆参数，洗了很安心才是关键。这一点是不是很关键？姐妹们，这种场景是不是很常见呢？价格以直播间为准，先看好规格。姐妹，这个点是不是很重要啊？实际体验会更直接呢。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 16.3,
+        "spoken_ratio": 0.0429,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 10,
+        "char_count": 163,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B018",
+      "category": "家居",
+      "scene": "痛点切入",
+      "prompt": "产品：保温杯；卖点：12小时保温、防漏、316不锈钢；时长：1分钟；办公室场景",
+      "facts": {
+        "product": "保温杯",
+        "selling_points": [
+          "12小时保温",
+          "防漏",
+          "316不锈钢"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "有没有办公族，最近正被进水损坏文件困扰？这款保温杯，重点不是堆参数，而是解决问题啊。我更看重12小时保温，这一步最影响体验。另外防漏还有316不锈钢也补齐了，洗了也不变形。听到这里，有没有同感呢？姐妹，这种场景是不是很熟悉啊？具体价格看直播间，别急着拍错。我会直接看这个细节。想了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 17.1,
+        "spoken_ratio": 0.0455,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 154,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B019",
+      "category": "家居",
+      "scene": "场景种草",
+      "prompt": "产品：香薰机；卖点：静音、定时、氛围灯；时长：1分钟；助眠场景",
+      "facts": {
+        "product": "香薰机",
+        "selling_points": [
+          "静音",
+          "定时",
+          "氛围灯"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "大家最在意的，是不是房间有异味这个问题？今天聊香薰机，先给一个明确结论吧。静音先打底。定时还有氛围灯跟上，整体睡前放松很多。这一点是不是很关键？姐妹，这个点是不是很重要啊？原价多少，直接看直播间，别急着拍错。实际体验会更直接呢。有需要的赶紧扣1，别拍错规格啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 14.4,
+        "spoken_ratio": 0.0308,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 130,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B020",
+      "category": "家居",
+      "scene": "对比种草",
+      "prompt": "产品：电动牙刷；卖点：声波震动、5种模式、30天续航；时长：1分钟；对比手动牙刷",
+      "facts": {
+        "product": "电动牙刷",
+        "selling_points": [
+          "声波震动",
+          "5种模式",
+          "30天续航"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "姐妹们，是不是也受够了手动牙刷难坚持反复出现？今天不绕弯，电动牙刷的优点和边界都讲啦。它把声波震动、5种模式、30天续航放在一起。实际用下来，用着很顺手。这一点是不是很关键？姐妹们，这种场景是不是很常见呢？价格以直播间为准，先看好规格。有没有同感的姐妹呢？实际体验会更直接呢。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 15.4,
+        "spoken_ratio": 0.039,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 10,
+        "char_count": 154,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B021",
+      "category": "服饰",
+      "scene": "开场暖场",
+      "prompt": "产品：防晒衣；卖点：UPF50+、透气、便携；时长：1分钟",
+      "facts": {
+        "product": "防晒衣",
+        "selling_points": [
+          "UPF50+",
+          "透气",
+          "便携"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "买防晒衣，最怕出汗黏腿一直没解决，是不是啊？今天说清楚，防晒衣到底适合什么人吧。先看UPF50+，这是最核心的一步。再加上透气还有便携，日常场景都能接住。这一点是不是很关键？姐妹，这种场景是不是很常见呢？说实话，这点真的加分。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 16.1,
+        "spoken_ratio": 0.0388,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 2,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 129,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B022",
+      "category": "服饰",
+      "scene": "逼单成交",
+      "prompt": "产品：运动裤；卖点：速干、弹力、显瘦；时长：30秒；最后30件",
+      "facts": {
+        "product": "运动裤",
+        "selling_points": [
+          "速干",
+          "弹力",
+          "显瘦"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": 30,
+        "stock_unit": "件",
+        "promotion": [
+          "最后30件"
+        ]
+      },
+      "output": "买运动裤，先看你怕不怕出汗黏腿。这款运动裤，重点不是堆参数，而是解决问题啊。先看速干，这是最核心的一步。再加上弹力还有显瘦，想不完备。姐妹们会在意这个吗？对不对，姐妹们？价格以直播间为准，先看好规格。说实话，这点真的加分。想了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.333,
+        "avg_sentence_len": 14.1,
+        "spoken_ratio": 0.0315,
+        "structure_coverage": 0.75,
+        "structure_completeness": 3.8,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [
+          "限时福利"
+        ],
+        "structure_order_score": 0.667,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 127,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B023",
+      "category": "服饰",
+      "scene": "痛点切入",
+      "prompt": "产品：内衣；卖点：无钢圈、聚拢、透气；时长：1分钟；大胸显小",
+      "facts": {
+        "product": "内衣",
+        "selling_points": [
+          "无钢圈",
+          "聚拢",
+          "透气"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "姐妹们，是不是也受够了夜间勒得喘不过气反复出现？今天不绕弯，内衣的优点和边界都讲啦。先说无钢圈，这点很容易被忽略。再看聚拢，日常场景都能接住。你们是不是会先看这一点啊？姐妹们，这种场景是不是很常见呢？到手确实舒服啊。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 15.5,
+        "spoken_ratio": 0.0484,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 0.667,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 124,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B024",
+      "category": "服饰",
+      "scene": "场景种草",
+      "prompt": "产品：睡衣套装；卖点：纯棉、亲肤、多色可选；时长：1分钟；居家场景",
+      "facts": {
+        "product": "睡衣套装",
+        "selling_points": [
+          "纯棉",
+          "亲肤",
+          "多色可选"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "忙起来的时候被睡衣不舒服困扰，是不是特别消耗人啊？今天不绕弯，睡衣的优点和边界都讲啦。先看纯棉，这是最核心的一步。再加上亲肤，洗完很暖和。姐妹们会在意这个吗？差别不在花哨，而在每天用起来顺不顺手啊。对不对，姐妹们？说实话，这点真的加分。想了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 14.9,
+        "spoken_ratio": 0.0448,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 0.667,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 134,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B025",
+      "category": "服饰",
+      "scene": "对比种草",
+      "prompt": "产品：牛仔裤；卖点：高腰、弹力、不褪色；时长：1分钟；对比其他品牌",
+      "facts": {
+        "product": "牛仔裤",
+        "selling_points": [
+          "高腰",
+          "弹力",
+          "不褪色"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "先问一句，姐妹们会被裤腰松垮困扰吗？今天不绕弯，牛仔裤的优点和边界都讲啦。先看高腰，这是最核心的一步。再加上弹力，日常场景都能接住。这个思路，是不是很实用啊？姐妹，这种场景是不是很常见呢？我会直接看这个细节。想要了解的马上扣1，链接在下面啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 15.1,
+        "spoken_ratio": 0.0413,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 0.667,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 121,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B026",
+      "category": "母婴",
+      "scene": "开场暖场",
+      "prompt": "产品：婴儿湿巾；卖点：80抽、无酒精、珍珠纹；时长：1分钟",
+      "facts": {
+        "product": "婴儿湿巾",
+        "selling_points": [
+          "80抽",
+          "无酒精",
+          "珍珠纹"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "先问一句，宝宝脸干是不是很烦？今天聊婴儿湿巾，先给一个明确结论吧。先看80抽，日常场景都能接住。再看无酒精还有珍珠纹，宝宝用着放心。姐妹们会在意这个吗？对不对，姐妹们？价格以直播间为准，先看好规格。姐妹们，这种场景是不是很常见呢？用起来确实舒服啊。想要的赶紧扣1，我把链接挂上啦。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 14.0,
+        "spoken_ratio": 0.0286,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 3.7,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 10,
+        "char_count": 140,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/10 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B027",
+      "category": "母婴",
+      "scene": "逼单成交",
+      "prompt": "产品：儿童水杯；卖点：防漏、Tritan材质、带吸管；时长：30秒；限时半价",
+      "facts": {
+        "product": "儿童水杯",
+        "selling_points": [
+          "防漏",
+          "Tritan材质",
+          "带吸管"
+        ],
+        "duration": "30秒",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": [
+          "限时半价"
+        ]
+      },
+      "output": "买儿童水杯，最怕宝宝喝洒一直没解决，是不是啊？今天不绕弯，儿童水杯的优点和边界都讲啦。先看防漏，这是最核心的一步。再加上Tritan材质还有带吸管，日常场景都能接住。这一点是不是很关键？姐妹，这种场景是不是很熟悉啊？原价和折扣价以直播间为准，先看好规格。实际体验会更直接呢。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 16.8,
+        "spoken_ratio": 0.0331,
+        "structure_coverage": 0.8,
+        "structure_completeness": 4.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定",
+          "限时福利"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令",
+          "价格锚定"
+        ],
+        "structure_missing": [
+          "限时福利"
+        ],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 1,
+        "claim_support_rate": 1.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 151,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B028",
+      "category": "母婴",
+      "scene": "痛点切入",
+      "prompt": "产品：尿不湿；卖点：超薄、瞬吸、不侧漏；时长：1分钟；新生儿场景",
+      "facts": {
+        "product": "尿不湿",
+        "selling_points": [
+          "超薄",
+          "瞬吸",
+          "不侧漏"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "先问一句，宝宝用着别扭是不是很烦？今天不绕弯，尿不湿的优点和边界都讲啦。先看超薄，这是最核心的一步。再加上瞬吸还有不侧漏，宝宝用着很自在。这一点是不是很关键？姐妹，这种场景是不是很常见呢？原价只看不买，直播价以直播间为准，先看好规格。说实话，这点真的加分。想要的马上扣1，我让助理挂链接啊。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.444,
+        "avg_sentence_len": 16.1,
+        "spoken_ratio": 0.0276,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 4.9,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 9,
+        "char_count": 145,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/9 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B029",
+      "category": "母婴",
+      "scene": "场景种草",
+      "prompt": "产品：婴儿推车；卖点：轻便、可折叠、避震；时长：2分钟；出行场景",
+      "facts": {
+        "product": "婴儿推车",
+        "selling_points": [
+          "轻便",
+          "可折叠",
+          "避震"
+        ],
+        "duration": "2分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "宝宝走得稳，是不是很多人都踩过坑？这个婴儿推车，我想从最影响体验的地方讲起呢。先看轻便，这是最核心的一步。再加上可折叠还有避震，宝宝走得稳。这一点是不是很关键？姐妹们，这种场景是不是很常见呢？到手确实舒服啊。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 14.8,
+        "spoken_ratio": 0.0339,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 118,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    },
+    {
+      "benchmark_id": "B030",
+      "category": "母婴",
+      "scene": "对比种草",
+      "prompt": "产品：辅食机；卖点：蒸煮一体、静音、易清洗；时长：1分钟；对比手动研磨",
+      "facts": {
+        "product": "辅食机",
+        "selling_points": [
+          "蒸煮一体",
+          "静音",
+          "易清洗"
+        ],
+        "duration": "1分钟",
+        "audience": null,
+        "price": null,
+        "original_price": null,
+        "stock": null,
+        "stock_unit": null,
+        "promotion": []
+      },
+      "output": "先问一句，姐妹们会被宝宝不爱喝辅食困扰吗？这款辅食机，重点不是堆参数，而是解决问题啊。它把蒸煮一体、静音还有易清洗放在一起。实际用下来，宝宝喝得顺。这一点是不是很关键？姐妹们，这种场景是不是很常见呢？到手确实舒服啊。想要这个规格的，赶紧扣1吧。",
+      "metrics": {
+        "interactive_sentence_ratio": 0.5,
+        "avg_sentence_len": 15.2,
+        "spoken_ratio": 0.0328,
+        "structure_coverage": 1.0,
+        "structure_completeness": 5.0,
+        "structure_required": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_required_hits": [
+          "痛点场景",
+          "解决方案",
+          "行动指令"
+        ],
+        "structure_missing": [],
+        "structure_order_score": 1.0,
+        "selling_point_coverage": 1.0,
+        "hallucination_rate": 0.0,
+        "claim_count": 0,
+        "claim_support_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "hallucinated_numbers": [],
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "emotion_progression": 2.0,
+        "catchphrase_repeat": 0.0,
+        "sentence_count": 8,
+        "char_count": 122,
+        "fluency_score": 5,
+        "fluency_reason": "长句数: 0/8 (0%)",
+        "fluency_method": "rule"
+      }
+    }
+  ],
+  "aggregated": {
+    "interactive_sentence_ratio": {
+      "mean": 0.446,
+      "std": 0.06,
+      "min": 0.3,
+      "max": 0.5,
+      "ci95_low": 0.425,
+      "ci95_high": 0.468,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "avg_sentence_len": {
+      "mean": 15.403,
+      "std": 0.99,
+      "min": 13.5,
+      "max": 17.4,
+      "ci95_low": 15.05,
+      "ci95_high": 15.763
+    },
+    "spoken_ratio": {
+      "mean": 0.036,
+      "std": 0.008,
+      "min": 0.028,
+      "max": 0.057,
+      "ci95_low": 0.034,
+      "ci95_high": 0.039,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "structure_coverage": {
+      "mean": 0.955,
+      "std": 0.104,
+      "min": 0.6,
+      "max": 1.0,
+      "ci95_low": 0.915,
+      "ci95_high": 0.987,
+      "pass_rate": 0.967,
+      "pass_rate_ci95_low": 0.9,
+      "pass_rate_ci95_high": 1.0
+    },
+    "structure_completeness": {
+      "mean": 4.78,
+      "std": 0.512,
+      "min": 3.0,
+      "max": 5.0,
+      "ci95_low": 4.58,
+      "ci95_high": 4.934
+    },
+    "structure_order_score": {
+      "mean": 0.922,
+      "std": 0.159,
+      "min": 0.5,
+      "max": 1.0,
+      "ci95_low": 0.861,
+      "ci95_high": 0.972
+    },
+    "selling_point_coverage": {
+      "mean": 0.945,
+      "std": 0.124,
+      "min": 0.667,
+      "max": 1.0,
+      "ci95_low": 0.889,
+      "ci95_high": 0.989,
+      "pass_rate": 0.833,
+      "pass_rate_ci95_low": 0.667,
+      "pass_rate_ci95_high": 0.967
+    },
+    "hallucination_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "claim_count": {
+      "mean": 0.633,
+      "std": 0.752,
+      "min": 0.0,
+      "max": 2.0,
+      "ci95_low": 0.367,
+      "ci95_high": 0.9
+    },
+    "claim_support_rate": {
+      "mean": 0.467,
+      "std": 0.499,
+      "min": 0.0,
+      "max": 1.0,
+      "ci95_low": 0.3,
+      "ci95_high": 0.633
+    },
+    "unsupported_claim_count": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0
+    },
+    "contradicted_claim_count": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0
+    },
+    "emotion_progression": {
+      "mean": 3.94,
+      "std": 1.27,
+      "min": 2.0,
+      "max": 4.9,
+      "ci95_low": 3.466,
+      "ci95_high": 4.36,
+      "pass_rate": 0.7,
+      "pass_rate_ci95_low": 0.533,
+      "pass_rate_ci95_high": 0.833
+    },
+    "catchphrase_repeat": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "sentence_count": {
+      "mean": 8.967,
+      "std": 1.048,
+      "min": 7.0,
+      "max": 12.0,
+      "ci95_low": 8.633,
+      "ci95_high": 9.367
+    },
+    "char_count": {
+      "mean": 137.8,
+      "std": 15.827,
+      "min": 108.0,
+      "max": 177.0,
+      "ci95_low": 132.467,
+      "ci95_high": 143.868
+    },
+    "fluency_score": {
+      "mean": 5.0,
+      "std": 0.0,
+      "min": 5.0,
+      "max": 5.0,
+      "ci95_low": 5.0,
+      "ci95_high": 5.0,
+      "pass_rate": 1.0,
+      "pass_rate_ci95_low": 1.0,
+      "pass_rate_ci95_high": 1.0
+    },
+    "fluency_reason": {
+      "mode": "长句数: 0/9 (0%)",
+      "unique_count": 6
+    },
+    "fluency_method": {
+      "mode": "rule",
+      "unique_count": 1
+    }
+  },
+  "guard_meta": [
+    {
+      "prompt": "产品：口红；卖点：显白、不拔干；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：面膜；卖点：急救补水、玻尿酸；时长：30秒；强调最后10单",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：防晒霜；卖点：SPF50+、3秒成膜、不油腻；时长：2分钟；目标人群：油皮女生",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：抗皱面霜；卖点：玻色因、7天淡纹；时长：1分钟；专业科普风格",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：粉底液；卖点：持妆12小时、不卡粉；时长：1分钟；对比其他品牌",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：蓝牙耳机；卖点：主动降噪、续航30小时；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：充电宝；卖点：20000mAh、快充、轻便；时长：30秒；强调限时优惠",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：手机壳；卖点：防摔、颜值高、无线充电兼容；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：智能手表；卖点：心率监测、运动模式、7天续航；时长：2分钟；健身党",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：机械键盘；卖点：热插拔、RGB灯效、静音轴；时长：1分钟；对比薄膜键盘",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：零食大礼包；卖点：10袋装、网红爆款、独立包装；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：螺蛳粉；卖点：正宗柳州味、料足、3分钟速食；时长：30秒；最后50单",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：代餐奶昔；卖点：低卡、饱腹感强、6种口味；时长：1分钟；减肥党",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：坚果礼盒；卖点：每日一袋、7种坚果、无添加；时长：1分钟；送礼场景",
+      "attempts": 2,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": true,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：酸奶；卖点：0蔗糖、高蛋白、活菌；时长：1分钟；对比普通酸奶",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：收纳盒；卖点：多层分类、透明可视、可折叠；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：洗衣液；卖点：亮白增艳、99%除菌、母婴适用；时长：30秒；买2送1",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：保温杯；卖点：12小时保温、防漏、316不锈钢；时长：1分钟；办公室场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：香薰机；卖点：静音、定时、氛围灯；时长：1分钟；助眠场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：电动牙刷；卖点：声波震动、5种模式、30天续航；时长：1分钟；对比手动牙刷",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：防晒衣；卖点：UPF50+、透气、便携；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：运动裤；卖点：速干、弹力、显瘦；时长：30秒；最后30件",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：内衣；卖点：无钢圈、聚拢、透气；时长：1分钟；大胸显小",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：睡衣套装；卖点：纯棉、亲肤、多色可选；时长：1分钟；居家场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：牛仔裤；卖点：高腰、弹力、不褪色；时长：1分钟；对比其他品牌",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：婴儿湿巾；卖点：80抽、无酒精、珍珠纹；时长：1分钟",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：儿童水杯；卖点：防漏、Tritan材质、带吸管；时长：30秒；限时半价",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：尿不湿；卖点：超薄、瞬吸、不侧漏；时长：1分钟；新生儿场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：婴儿推车；卖点：轻便、可折叠、避震；时长：2分钟；出行场景",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    },
+    {
+      "prompt": "产品：辅食机；卖点：蒸煮一体、静音、易清洗；时长：1分钟；对比手动研磨",
+      "attempts": 1,
+      "repaired": false,
+      "bad_claim_count": 0,
+      "repetition_detected": false,
+      "repaired_repetition": false,
+      "repetition_count": 0
+    }
+  ],
+  "guard_summary": {
+    "samples": 30,
+    "retried": 1,
+    "repaired": 0,
+    "bad_claim_samples": 0,
+    "repetition_samples": 1,
+    "repaired_repetition": 0
+  }
+}

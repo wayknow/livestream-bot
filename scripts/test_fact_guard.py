@@ -18,7 +18,7 @@ from fact_guard import (  # noqa: E402
     generate_guarded,
     repair_output,
 )
-from eval_pipeline import parse_prompt_facts  # noqa: E402
+from eval_pipeline import TARGETS, LiveStreamEvaluator, _target_passes, parse_prompt_facts  # noqa: E402
 
 
 class FactGuardTests(unittest.TestCase):
@@ -76,6 +76,18 @@ class FactGuardTests(unittest.TestCase):
         self.assertGreaterEqual(repetition["count"], 3)
         self.assertGreaterEqual(repetition["span"], 40)
 
+    def test_find_repetition_uses_longest_run_after_short_variant(self):
+        text = (
+            "有没有姐妹，早上最容易被忽略的，就是"
+            + "早上最容易被忽略的，就是" * 4
+            + "早上最最容易忽略的，就是"
+            + "早上最容易被忽略的，就是" * 20
+        )
+        repetition = find_repetition(text)
+        self.assertIsNotNone(repetition)
+        self.assertGreater(repetition["span"], 200)
+        self.assertGreaterEqual(repetition["count"], 20)
+
     def test_find_repetition_ignores_natural_repeated_address(self):
         text = (
             "家人们看过来，这款面膜主打补水。姐妹们，敷完很舒服。"
@@ -107,6 +119,24 @@ class FactGuardTests(unittest.TestCase):
         self.assertIn("透气", repaired)
         self.assertIn("下单", repaired)
 
+    def test_repair_handles_single_sentence_prefix_loop(self):
+        prompt = "产品：电动牙刷；卖点：声波震动、5种模式、30天续航；时长：1分钟；对比手动牙刷"
+        facts = parse_prompt_facts(prompt)
+        text = (
+            "有没有姐妹，早上最容易被忽略的，就是"
+            + "早上最容易被忽略的，就是" * 4
+            + "早上最最容易忽略的，就是"
+            + "早上最容易被忽略的，就是" * 20
+        )
+        repaired = repair_output(text, facts)
+        self.assertIsNone(find_repetition(repaired))
+        self.assertLess(len(repaired), 160)
+        self.assertIn("电动牙刷", repaired)
+        self.assertIn("声波震动", repaired)
+        self.assertIn("5种模式", repaired)
+        self.assertIn("30天续航", repaired)
+        self.assertIn("下单", repaired)
+
     def test_fallback_keeps_provided_price_and_stock(self):
         prompt = "产品：面膜；卖点：补水；价格：59元；原价：99元；最后10单"
         facts = parse_prompt_facts(prompt)
@@ -114,6 +144,15 @@ class FactGuardTests(unittest.TestCase):
         self.assertIn("59元", repaired)
         self.assertIn("99元", repaired)
         self.assertIn("最后10单", repaired)
+
+    def test_fallback_passes_spoken_and_other_targets(self):
+        prompt = "产品：坚果礼盒；卖点：每日一袋、7种坚果、无添加；时长：1分钟"
+        facts = parse_prompt_facts(prompt)
+        repaired = repair_output("有没有姐妹最怕" + "宝妈们最怕" * 30, facts)
+        metrics = LiveStreamEvaluator().evaluate_single(repaired, prompt, facts=facts)
+        failed = [key for key in TARGETS if not _target_passes(key, metrics[key])]
+        self.assertFalse(failed, f"fallback failed targets: {failed}")
+        self.assertGreaterEqual(metrics["spoken_ratio"], 0.02)
 
     def test_generate_guarded_retries_then_accepts_safe_output(self):
         prompt = "产品：口红；卖点：显白、不拔干；时长：1分钟"

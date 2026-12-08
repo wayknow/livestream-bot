@@ -33,6 +33,7 @@ data/*.jsonl
 !data/benchmark_prompts.jsonl
 !data/benchmark_unseen_prompts.jsonl
 !data/gold_scripts.jsonl
+!data/sft_v6_preview.jsonl
 
 # IDE
 .vscode/

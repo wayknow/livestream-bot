@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from eval_pipeline import TARGETS, LiveStreamEvaluator, _target_passes, parse_prompt_facts  # noqa: E402
+from build_sft_v6_1 import BANNED_SNIPPETS, quality_failures, split_sentences  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +63,86 @@ class DatasetTests(unittest.TestCase):
                 metrics = evaluator.evaluate_single(output, prompt)
                 failed = [key for key in TARGETS if not _target_passes(key, metrics[key])]
                 self.assertFalse(failed, f"{filename} reference failed: {failed}")
+
+    def test_sft_v6_is_disjoint_balanced_and_audited(self):
+        metadata = json.loads((ROOT / "data" / "sft_v6" / "metadata.json").read_text(encoding="utf-8"))
+        self.assertEqual(metadata["train"]["written"], 600)
+        self.assertEqual(metadata["valid"]["written"], 120)
+        self.assertEqual(metadata["train"]["prompt_unique_ratio"], 1.0)
+        self.assertEqual(metadata["valid"]["prompt_unique_ratio"], 1.0)
+        self.assertEqual(metadata["train"]["output_unique_ratio"], 1.0)
+        self.assertEqual(metadata["valid"]["output_unique_ratio"], 1.0)
+        self.assertFalse(metadata["unseen_benchmark_overlap"])
+        self.assertFalse(set(metadata["train_products"]) & set(metadata["valid_products"]))
+        self.assertEqual(metadata["template_gate_failures"], {"train": [], "valid": []})
+        generated_structures = {
+            structure
+            for split in ("train", "valid")
+            for row in load_jsonl(ROOT / "data" / "sft_v6" / f"{split}.jsonl")
+            if row["meta"]["source"] == "generated"
+            for structure in [row["meta"]["structure"]]
+        }
+        self.assertEqual(generated_structures, set(metadata["structures"]))
+
+    def test_all_sft_v6_references_pass_targets(self):
+        evaluator = LiveStreamEvaluator()
+        for filename in ("train.jsonl", "valid.jsonl"):
+            for row in load_jsonl(ROOT / "data" / "sft_v6" / filename):
+                prompt = row["messages"][1]["content"]
+                output = row["messages"][2]["content"]
+                metrics = evaluator.evaluate_single(output, prompt)
+                failed = [key for key in TARGETS if not _target_passes(key, metrics[key])]
+                self.assertFalse(failed, f"{filename} reference failed: {failed}")
+
+    def test_sft_v6_1_is_disjoint_balanced_and_audited(self):
+        metadata = json.loads((ROOT / "data" / "sft_v6_1" / "metadata.json").read_text(encoding="utf-8"))
+        self.assertEqual(metadata["version"], "sft-v6.1")
+        self.assertEqual(metadata["train"]["written"], 600)
+        self.assertEqual(metadata["valid"]["written"], 120)
+        self.assertEqual(metadata["train"]["prompt_unique_ratio"], 1.0)
+        self.assertEqual(metadata["valid"]["prompt_unique_ratio"], 1.0)
+        self.assertEqual(metadata["train"]["output_unique_ratio"], 1.0)
+        self.assertEqual(metadata["valid"]["output_unique_ratio"], 1.0)
+        self.assertFalse(metadata["unseen_benchmark_overlap"])
+        self.assertFalse(set(metadata["train_products"]) & set(metadata["valid_products"]))
+        self.assertEqual(metadata["template_gate_failures"], {"train": [], "valid": []})
+        self.assertEqual(metadata["human_anchors"]["train"], 18)
+        self.assertEqual(metadata["human_anchors"]["valid"], 2)
+
+        generated_structures = set()
+        for split in ("train", "valid"):
+            for row in load_jsonl(ROOT / "data" / "sft_v6_1" / f"{split}.jsonl"):
+                if row["meta"]["source"] != "generated":
+                    continue
+                prompt = row["messages"][1]["content"]
+                output = row["messages"][2]["content"]
+                facts = parse_prompt_facts(prompt)
+                duration = facts["duration"]
+                structure = row["meta"]["structure"]
+                generated_structures.add(structure)
+                self.assertIn(structure, metadata["duration_structures"][duration])
+                self.assertEqual(row["meta"]["duration"], duration)
+                for point in facts["selling_points"]:
+                    self.assertIn(point, output)
+                self.assertTrue(split_sentences(output)[-1].endswith(("。", "！", "？")))
+                self.assertFalse(any(snippet in output for snippet in BANNED_SNIPPETS))
+        self.assertEqual(generated_structures, set(metadata["structures"]))
+
+    def test_all_sft_v6_1_generated_references_pass_quality_gate(self):
+        evaluator = LiveStreamEvaluator()
+        for filename in ("train.jsonl", "valid.jsonl"):
+            for row in load_jsonl(ROOT / "data" / "sft_v6_1" / filename):
+                prompt = row["messages"][1]["content"]
+                output = row["messages"][2]["content"]
+                facts = parse_prompt_facts(prompt)
+                metrics = evaluator.evaluate_single(output, prompt, facts=facts)
+                failed = [key for key in TARGETS if not _target_passes(key, metrics[key])]
+                self.assertFalse(failed, f"{filename} reference failed: {failed}")
+                if row["meta"]["source"] == "generated":
+                    strict_failed = quality_failures(
+                        evaluator, prompt, output, facts, row["meta"]["structure"]
+                    )
+                    self.assertFalse(strict_failed, f"{filename} strict gate failed: {strict_failed}")
 
 
 if __name__ == "__main__":

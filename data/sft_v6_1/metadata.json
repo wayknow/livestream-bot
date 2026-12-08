@@ -1,0 +1,476 @@
+{
+  "version": "sft-v6.1",
+  "seed": 20261208,
+  "system_prompt_sha256": "59b9930fbede2129d0a48d575861a5ef0ff370199e933b964d608d85c5f76faf",
+  "system_prompt": "你是一位抖音直播带货话术专家。你的风格特征：\n①短句为主，每句不超过15字\n②互动句占比控制在30%–50%，不要每句都喊\"扣1\"\n③结构：痛点场景→解决方案→价格说明→行动指令；有库存或限时信息时才做紧迫感\n④情绪递进：平静→兴奋→急促\n⑤口头禅：家人们、真的绝了、听我说、有没有\n⑥价格、数量、库存、时间、优惠等具体信息只能来自用户输入；用户没给就省略，或说\"价格以直播间为准\"。",
+  "train_products": [
+    "宝宝面霜",
+    "羽绒服",
+    "香薰蜡烛",
+    "袜子",
+    "奶瓶",
+    "移动硬盘",
+    "平板支架",
+    "瑜伽裤",
+    "便携音箱",
+    "衣架",
+    "自热米饭",
+    "学步鞋",
+    "无线鼠标",
+    "打底衫",
+    "氨基酸洗面奶",
+    "爬行垫",
+    "牛肉干",
+    "垃圾袋",
+    "视黄醇眼霜",
+    "儿童牙刷",
+    "衬衫",
+    "拖把",
+    "卸妆膏",
+    "加湿器",
+    "遮瑕膏",
+    "坚果燕麦",
+    "冻干咖啡",
+    "低脂鸡胸肉",
+    "烟酰胺精华",
+    "桌面风扇"
+  ],
+  "valid_products": [
+    "数据线",
+    "黑芝麻丸",
+    "身体乳",
+    "帽子",
+    "婴儿浴巾",
+    "厨房纸巾"
+  ],
+  "unseen_benchmark_overlap": [],
+  "train": {
+    "requested": 600,
+    "written": 600,
+    "prompt_unique": 600,
+    "prompt_unique_ratio": 1.0,
+    "output_unique": 600,
+    "output_unique_ratio": 1.0,
+    "attempts": 648,
+    "reference_metric_passes": 600,
+    "reference_metric_pass_ratio": 0.93,
+    "failure_counts": {
+      "structure_coverage": 2,
+      "too_long": 14,
+      "interactive_ratio_strict": 14,
+      "interactive_sentence_ratio": 14,
+      "hallucination_rate": 1
+    },
+    "structure_counts": {
+      "问答式痛点切入": 1,
+      "成分拆解": 1,
+      "误区纠正": 1,
+      "对比测评": 75,
+      "场景故事": 75,
+      "痛点问答": 1,
+      "早晨场景": 1,
+      "加班共情": 1,
+      "30秒直给": 1,
+      "睡前场景": 1,
+      "家务对比": 1,
+      "选购测评": 1,
+      "异议处理": 73,
+      "通勤场景": 1,
+      "成分科普": 1,
+      "新手答疑": 1,
+      "选购指南": 71,
+      "夜间场景": 1,
+      "问答切入": 74,
+      "共情种草": 74,
+      "成分材质讲解": 71,
+      "短口播清单": 73
+    },
+    "generated_structure_counts": {
+      "问答切入": 74,
+      "共情种草": 74,
+      "选购指南": 70,
+      "对比测评": 74,
+      "成分材质讲解": 71,
+      "异议处理": 72,
+      "短口播清单": 73,
+      "场景故事": 74
+    },
+    "duration_counts": {
+      "1分钟": 177,
+      "30秒": 207,
+      "2分钟": 198
+    },
+    "human_anchor_count": 18,
+    "template_audit": {
+      "sample_count": 600,
+      "sentence_count": 8026,
+      "unique_sentences": 2022,
+      "unique_sentence_ratio": 0.2519,
+      "repeated_sentences": 6661,
+      "repeated_sentence_share": 0.8299,
+      "cross_product_templates": 129,
+      "cross_product_template_ratio": 0.0638,
+      "opener_count": 600,
+      "unique_openers": 532,
+      "opener_unique_ratio": 0.8867,
+      "top_template": "姐妹们选这类产品，最看重哪一点",
+      "top_template_count": 143,
+      "top_template_share": 0.0178,
+      "top_opener": "同样花钱，有的<PRODUCT>一用就别扭，是不是很亏",
+      "top_opener_count": 21,
+      "top_opener_share": 0.035,
+      "most_common_templates": [
+        {
+          "template": "姐妹们选这类产品，最看重哪一点",
+          "count": 143,
+          "share": 0.0178
+        },
+        {
+          "template": "家人们会先看参数，还是先看场景",
+          "count": 138,
+          "share": 0.0172
+        },
+        {
+          "template": "听到这里，有没有同感",
+          "count": 137,
+          "share": 0.0171
+        },
+        {
+          "template": "姐妹们，这样讲清楚了吗",
+          "count": 135,
+          "share": 0.0168
+        },
+        {
+          "template": "有没有人跟我一样，最在意这一点",
+          "count": 131,
+          "share": 0.0163
+        },
+        {
+          "template": "核心是<POINT>啊",
+          "count": 131,
+          "share": 0.0163
+        },
+        {
+          "template": "再加上<POINT>，日常场景就接住了呢",
+          "count": 131,
+          "share": 0.0163
+        },
+        {
+          "template": "这种细节，是不是很容易被忽略",
+          "count": 127,
+          "share": 0.0158
+        },
+        {
+          "template": "这一点，姐妹们平时会注意吗",
+          "count": 125,
+          "share": 0.0156
+        },
+        {
+          "template": "这个判断方法，姐妹们觉得实用吗",
+          "count": 124,
+          "share": 0.0154
+        },
+        {
+          "template": "家人们，这个区别够明显吗",
+          "count": 113,
+          "share": 0.0141
+        },
+        {
+          "template": "价格按直播间显示，先确认需求吧",
+          "count": 109,
+          "share": 0.0136
+        },
+        {
+          "template": "具体价格看直播间，别急着拍啊",
+          "count": 108,
+          "share": 0.0135
+        },
+        {
+          "template": "价格以直播间为准，先看规格啊",
+          "count": 97,
+          "share": 0.0121
+        },
+        {
+          "template": "<AUDIENCE>，是不是说到你的使用习惯了",
+          "count": 93,
+          "share": 0.0116
+        },
+        {
+          "template": "这个结果真的挺省心啊",
+          "count": 87,
+          "share": 0.0108
+        },
+        {
+          "template": "<POINT>也不能少啊",
+          "count": 86,
+          "share": 0.0107
+        },
+        {
+          "template": "需要的马上扣<NUM>，先到先安排吧",
+          "count": 84,
+          "share": 0.0105
+        },
+        {
+          "template": "这一步真的能少操很多心啊",
+          "count": 79,
+          "share": 0.0098
+        },
+        {
+          "template": "每天都会用到的细节，真的很关键呢",
+          "count": 77,
+          "share": 0.0096
+        }
+      ]
+    }
+  },
+  "valid": {
+    "requested": 120,
+    "written": 120,
+    "prompt_unique": 120,
+    "prompt_unique_ratio": 1.0,
+    "output_unique": 120,
+    "output_unique_ratio": 1.0,
+    "attempts": 134,
+    "reference_metric_passes": 120,
+    "reference_metric_pass_ratio": 0.889,
+    "failure_counts": {
+      "too_long": 3,
+      "interactive_ratio_strict": 6,
+      "interactive_sentence_ratio": 6
+    },
+    "structure_counts": {
+      "30秒清单": 1,
+      "30秒演示": 1,
+      "场景故事": 16,
+      "共情种草": 16,
+      "异议处理": 14,
+      "成分材质讲解": 13,
+      "选购指南": 15,
+      "问答切入": 16,
+      "短口播清单": 13,
+      "对比测评": 15
+    },
+    "generated_structure_counts": {
+      "场景故事": 16,
+      "共情种草": 16,
+      "异议处理": 14,
+      "成分材质讲解": 13,
+      "选购指南": 15,
+      "问答切入": 16,
+      "短口播清单": 13,
+      "对比测评": 15
+    },
+    "duration_counts": {
+      "1分钟": 43,
+      "30秒": 45,
+      "2分钟": 30
+    },
+    "human_anchor_count": 2,
+    "template_audit": {
+      "sample_count": 120,
+      "sentence_count": 1581,
+      "unique_sentences": 463,
+      "unique_sentence_ratio": 0.2929,
+      "repeated_sentences": 1322,
+      "repeated_sentence_share": 0.8362,
+      "cross_product_templates": 98,
+      "cross_product_template_ratio": 0.2117,
+      "opener_count": 120,
+      "unique_openers": 113,
+      "opener_unique_ratio": 0.9417,
+      "top_template": "这一点，姐妹们平时会注意吗",
+      "top_template_count": 36,
+      "top_template_share": 0.0228,
+      "top_opener": "同样花钱，有的<PRODUCT>一用就别扭，是不是很亏",
+      "top_opener_count": 4,
+      "top_opener_share": 0.0333,
+      "most_common_templates": [
+        {
+          "template": "这一点，姐妹们平时会注意吗",
+          "count": 36,
+          "share": 0.0228
+        },
+        {
+          "template": "家人们会先看参数，还是先看场景",
+          "count": 32,
+          "share": 0.0202
+        },
+        {
+          "template": "这个判断方法，姐妹们觉得实用吗",
+          "count": 31,
+          "share": 0.0196
+        },
+        {
+          "template": "姐妹们选这类产品，最看重哪一点",
+          "count": 27,
+          "share": 0.0171
+        },
+        {
+          "template": "有没有人跟我一样，最在意这一点",
+          "count": 27,
+          "share": 0.0171
+        },
+        {
+          "template": "核心是<POINT>啊",
+          "count": 24,
+          "share": 0.0152
+        },
+        {
+          "template": "再加上<POINT>，日常场景就接住了呢",
+          "count": 24,
+          "share": 0.0152
+        },
+        {
+          "template": "这种细节，是不是很容易被忽略",
+          "count": 24,
+          "share": 0.0152
+        },
+        {
+          "template": "价格以直播间为准，先看规格啊",
+          "count": 23,
+          "share": 0.0145
+        },
+        {
+          "template": "具体价格看直播间，别急着拍啊",
+          "count": 22,
+          "share": 0.0139
+        },
+        {
+          "template": "这个细节真的很加分呢",
+          "count": 20,
+          "share": 0.0127
+        },
+        {
+          "template": "这个差别是真的明显啊",
+          "count": 20,
+          "share": 0.0127
+        },
+        {
+          "template": "听到这里，有没有同感",
+          "count": 20,
+          "share": 0.0127
+        },
+        {
+          "template": "家人们，这个区别够明显吗",
+          "count": 18,
+          "share": 0.0114
+        },
+        {
+          "template": "<POINT>，先记住啊",
+          "count": 17,
+          "share": 0.0108
+        },
+        {
+          "template": "看中的马上扣<NUM>，我帮你确认吧",
+          "count": 17,
+          "share": 0.0108
+        },
+        {
+          "template": "价格按直播间显示，先确认需求吧",
+          "count": 17,
+          "share": 0.0108
+        },
+        {
+          "template": "现在<NUM>元，原价<NUM>元啊",
+          "count": 16,
+          "share": 0.0101
+        },
+        {
+          "template": "看中的赶紧扣<NUM>，我在这儿等你啊",
+          "count": 16,
+          "share": 0.0101
+        },
+        {
+          "template": "想了解的赶紧打想要，我给你留啊",
+          "count": 16,
+          "share": 0.0101
+        }
+      ]
+    }
+  },
+  "structures": [
+    "问答切入",
+    "场景故事",
+    "成分材质讲解",
+    "对比测评",
+    "异议处理",
+    "短口播清单",
+    "选购指南",
+    "共情种草"
+  ],
+  "duration_structures": {
+    "30秒": [
+      "短口播清单",
+      "问答切入",
+      "共情种草",
+      "场景故事"
+    ],
+    "1分钟": [
+      "问答切入",
+      "场景故事",
+      "成分材质讲解",
+      "对比测评",
+      "异议处理",
+      "共情种草"
+    ],
+    "2分钟": [
+      "成分材质讲解",
+      "对比测评",
+      "异议处理",
+      "选购指南",
+      "场景故事",
+      "共情种草"
+    ]
+  },
+  "target_interaction_ratio": [
+    0.3,
+    0.48
+  ],
+  "quality_gate": {
+    "min_selling_point_coverage": 1.0,
+    "min_emotion_progression": 4.5,
+    "min_spoken_ratio": 0.025,
+    "interactive_ratio": [
+      0.3,
+      0.48
+    ],
+    "min_sentences": {
+      "30秒": 8,
+      "1分钟": 10,
+      "2分钟": 12
+    },
+    "max_sentences": {
+      "30秒": 14,
+      "1分钟": 18,
+      "2分钟": 22
+    },
+    "max_interaction_ratio": 0.5
+  },
+  "banned_snippets": [
+    "优点和边界",
+    "适合什么人吧",
+    "先看三个标准",
+    "按这三个标准",
+    "直播间还有同感的姐妹",
+    "这种场景是不是很常见呢",
+    "想要这个规格的",
+    "链接挂上啦"
+  ],
+  "human_anchors": {
+    "train": 18,
+    "valid": 2,
+    "source": "data/sft_v6_preview.jsonl"
+  },
+  "split": "same product split as SFT-v4/SFT-v5/SFT-v6; unseen benchmark remains fully held out",
+  "validation_gate": "all targets + exact selling points + duration/structure match + fixed CTA + strict emotion/interaction/spoken ranges",
+  "template_gate": {
+    "min_unique_sentence_ratio": 0.2,
+    "max_repeated_sentence_share": 0.85,
+    "min_opener_unique_ratio": 0.8,
+    "max_top_template_share": 0.03
+  },
+  "template_gate_failures": {
+    "train": [],
+    "valid": []
+  }
+}

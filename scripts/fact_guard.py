@@ -14,7 +14,7 @@ from eval_pipeline import (
     verify_claims,
 )
 
-GUARD_PROMPT_VERSION = "livestream-v3.2-guard-r1"
+GUARD_PROMPT_VERSION = "livestream-v3.2-guard-r1.1"
 
 GUARD_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 
@@ -103,9 +103,12 @@ def find_repetition(text: str) -> Dict | None:
     compact, offsets = _compact_with_map(text)
     if len(compact) < 40:
         return None
-    match = re.search(r"(.{4,20}?)\1{2,}", compact)
-    if not match:
+    matches = list(re.finditer(r"(.{4,20}?)\1{2,}", compact))
+    if not matches:
         return None
+    # The first match may be a short loop that is immediately followed by a
+    # variant. Scan every candidate so the longest degeneration wins.
+    match = max(matches, key=lambda item: len(item.group(0)))
     phrase = match.group(1)
     span = len(match.group(0))
     ratio = span / max(len(compact), 1)
@@ -124,24 +127,24 @@ def find_repetition(text: str) -> Dict | None:
 def _fallback_output(facts: Dict) -> str:
     product = facts.get("product") or "这款产品"
     points = "、".join(str(item) for item in (facts.get("selling_points") or []))
-    parts = ["家人们，是不是还在纠结怎么选？", f"今天说说{product}。"]
+    parts = ["家人们，是不是还在纠结怎么选啊？", f"今天说说{product}吧。"]
     if points:
-        parts.append(f"它的卖点是{points}。")
+        parts.append(f"它的卖点是{points}啊。")
     price = facts.get("price")
     original_price = facts.get("original_price")
     promotion = (facts.get("promotion") or [None])[0]
     if price is not None and original_price is not None:
-        parts.append(f"平时{original_price:g}元，直播间{price:g}元。")
+        parts.append(f"平时{original_price:g}元，直播间{price:g}元啊。")
     elif price is not None:
-        parts.append(f"直播间{price:g}元。")
+        parts.append(f"直播间{price:g}元呢。")
     elif promotion:
-        parts.append(f"直播间{promotion}。")
+        parts.append(f"直播间{promotion}啊。")
     else:
-        parts.append("价格以直播间为准。")
+        parts.append("价格以直播间为准吧。")
     stock = facts.get("stock")
     if stock is not None:
-        parts.append(f"最后{stock}{facts.get('stock_unit') or '单'}。")
-    parts.append("想要的扣1，赶紧下单！")
+        parts.append(f"最后{stock}{facts.get('stock_unit') or '单'}啦。")
+    parts.append("想要的扣1，赶紧下单吧！")
     return "".join(parts)
 
 
