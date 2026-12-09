@@ -633,3 +633,25 @@ r1.1 已把聚合幻觉压到 0，但仍能逐条看到四类执行问题：时�
 - 剩余失败全部是互动或口语下限，没有事实、库存、价格、时长或促销违规。
 - 人工粗看包已生成：`human_review/mainline-r1.2.1-preview-20/review_packet.md`；人工结论待填写。
 - 当前主线更新为 `Qwen3.5-4B + SFT-v4 + guard-r1.2.1`。
+
+---
+
+## 2026-12-09：偏好优化线结项封存
+
+### 决定
+
+DPO / KTO / IPO 作为“后训练算法练手”结项；不再在 `Qwen2.5-3B + 100 对旧偏好数据` 上继续投入，也不把这些产物当作话术提升成果。
+
+### 依据
+
+- 三个方法在 v2 九项指标上均为 4/9，仅比 base-3b 的 3/9 多 1 项，仍低于 base-7b 的 5/9。
+- 所有偏好产物都基于 `Qwen2.5-3B-Instruct`，不是 `Qwen3.5-4B + SFT-v4`；仓库没有 4B 偏好 adapter。
+- `data/dpo.jsonl` 只有 100 对、37 个不同 prompt；rejected 100% 为同一说明书模板，chosen 平均 68.7 字却标“1分钟”。
+- KTO 训练 `max_length=128`，1 分钟话术存在被截断的风险。
+- 评估只有绝对指标，没有 DPO/KTO 相对 SFT 的 pairwise win rate。
+
+### 产物与后续
+
+- 结项说明与重启条件：[PREFERENCE_CLOSEOUT.md](PREFERENCE_CLOSEOUT.md)
+- 保留训练脚本、权重校验、fuse 脚本和历史 adapter，供复现；不再作为推荐模型。
+- 若重启，必须以 SFT-v4 为起点、使用 on-policy 偏好数据，并以 pairwise win rate 为主指标。

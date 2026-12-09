@@ -6,7 +6,7 @@
 **正式评估**：Qwen2.5 六个模型 + Qwen3.5-4B/9B；当前协议 v3.2<br>
 **当前最好**：`Qwen3.5-4B + SFT-v4 + guard-r1.2.1` **8/8**（v3.2，seed 0，幻觉 0）；旧 benchmark 单条 30/30，冻结未见集单条 40/40；seed 1/2 为旧集 29/30、未见集 38/40。时长串档、库存漏报、价格槽位混淆、无优惠促销四类问题均为 0。SFT-v5/v6/v6.1/v6.2/v6.2.1 均未通过替换门槛；v6.2 的接地数据把越界痛点降到 0，未见集单条 33/40
 
-> **审计说明**：旧版“KTO 8/8 指标达标”的结论已撤销。旧 KTO/IPO 权重与基座逐元素一致，旧评估数字由多次报告拼接而成。v3.2 又修正了 `现货/手慢无/断货/限时福利` 等泛化事实 claim 的漏检，因此早期的 0 幻觉数字不能直接引用。当前结论只来自同一 benchmark、同一 prompt 版本、同一生成参数的报告。最新结果见 [V62_RESULTS.md](eval_results/V62_RESULTS.md)，SFT-v4 历史结果见 [V3_SFT_V4_RESULTS.md](eval_results/V3_SFT_V4_RESULTS.md)。
+> **审计说明**：旧版“KTO 8/8 指标达标”的结论已撤销。旧 KTO/IPO 权重与基座逐元素一致，旧评估数字由多次报告拼接而成。v3.2 又修正了 `现货/手慢无/断货/限时福利` 等泛化事实 claim 的漏检，因此早期的 0 幻觉数字不能直接引用。当前结论只来自同一 benchmark、同一 prompt 版本、同一生成参数的报告。最新结果见 [V62_RESULTS.md](eval_results/V62_RESULTS.md)，SFT-v4 历史结果见 [V3_SFT_V4_RESULTS.md](eval_results/V3_SFT_V4_RESULTS.md)。偏好优化线已于 2026-12-09 结项封存：链路跑通但效果未证实、未接入 4B 主线，见 [PREFERENCE_CLOSEOUT.md](PREFERENCE_CLOSEOUT.md)。
 
 ## 当前状态
 
@@ -15,9 +15,9 @@
 | 数据 | ✅ | 旧数据 170/30/100；新增 SFT-v4 600 train + 120 valid，产品级切分 |
 | SFT 7B LoRA | ⚠️ | 训练真实发生；v2 4/9，未优于 base-7b 的 5/9 |
 | 融合模型 | ✅ | `fused_model/livestream-7b-sft` |
-| DPO 3B LoRA | ✅ | 已训练并融合；v2 4/9，幻觉率 0.036 为全组最低 |
-| KTO 3B | ✅ | 已用 TRL 重训并融合；v2 4/9 |
-| IPO 3B | ✅ | 已用 TRL 重训并融合；v2 4/9 |
+| DPO 3B LoRA | ⏸️ | 已训练并融合，但 v2 4/9、未接入 4B 主线；已封存，见 `PREFERENCE_CLOSEOUT.md` |
+| KTO 3B | ⏸️ | 已用 TRL 重训并融合，v2 4/9；已封存，见 `PREFERENCE_CLOSEOUT.md` |
+| IPO 3B | ⏸️ | 已用 TRL 重训并融合，v2 4/9；已封存，见 `PREFERENCE_CLOSEOUT.md` |
 | Qwen3.5-4B | ✅ | v3.2 基线 7/8；SFT-v4 + guard-r1.2.1 seed 0 旧集 30/30、未见集 40/40，seed 1/2 未见集 38/40；SFT-v5/v6/v6.1/v6.2/v6.2.1 未通过替换门槛 |
 | Qwen3.5-9B | ✅ | v3.2 基线 7/8；旧 guard 后幻觉 0，但情绪 2.490，仍 7/8 |
 | 统一评估 v3.2 | ✅ | 泛化库存/促销 claim + 事实护栏 + 95% CI + 单条达标率 + 多样性诊断 |
@@ -106,7 +106,10 @@ python -m mlx_lm generate \
 
 注意：生成时必须使用 `livestream-v3` system prompt（见 `scripts/eval_pipeline.py`），否则报告不可比。
 
-### 重新训练偏好优化（可选）
+### 偏好优化复现（已封存，仅作算法样例）
+
+> 该线已于 2026-12-09 结项：工程链路可复现，但效果未证实、未接入当前主线。
+> 结论与重启条件见 [PREFERENCE_CLOSEOUT.md](PREFERENCE_CLOSEOUT.md)。以下命令只用于复现历史实验，不建议直接用于新训练。
 
 ```bash
 # KTO + IPO，默认 Qwen2.5-3B-Instruct + LoRA（24GB M4 已验证配置）
@@ -193,6 +196,7 @@ python scripts/rescore_v32.py
 - [开发状态](STATUS.md)
 - [项目决策日志](PROJECT_LOG.md)
 - [偏好优化方法](PREFERENCE_METHODS.md)
+- [偏好优化结项说明](PREFERENCE_CLOSEOUT.md)
 - [项目报告](REPORT.md)
 
 ## Tech Stack
