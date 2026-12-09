@@ -5,7 +5,7 @@ set -euo pipefail
 # with the same guard protocol used by the current SFT-v4 mainline.
 
 SEED="${SEED:-0}"
-GUARD_TAG="${GUARD_TAG:-r1.2}"
+GUARD_TAG="${GUARD_TAG:-r1.2.1}"
 MAX_TOKENS="${MAX_TOKENS:-300}"
 MODEL="${MODEL:-$HOME/work/finetuning/models/Qwen3.5-4B}"
 ADAPTER="${ADAPTER:-adapters/qwen3.5-4b-sft-v6.2.1}"

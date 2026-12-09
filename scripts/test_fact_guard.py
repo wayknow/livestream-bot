@@ -243,6 +243,44 @@ class FactGuardTests(unittest.TestCase):
         self.assertTrue(meta["repaired"])
         self.assertTrue(meta["global_violations"])
 
+    def test_repair_removes_duplicate_long_sentences(self):
+        prompt = "产品：智能门锁；卖点：指纹解锁、密码开锁、防撬报警；时长：30秒"
+        facts = parse_prompt_facts(prompt)
+        text = (
+            "今天聊聊智能门锁。这款智能门锁主打指纹解锁。"
+            "还有密码开锁、防撬报警，用着很省心。出门怎么判断？"
+            "这款智能门锁主打指纹解锁。还有密码开锁、防撬报警，用着很省心。"
+            "想要的扣1！"
+        )
+        repaired = repair_output(text, facts)
+        self.assertEqual(repaired.count("这款智能门锁主打指纹解锁"), 1)
+        self.assertEqual(repaired.count("还有密码开锁、防撬报警，用着很省心"), 1)
+        self.assertIn("想要的扣1", repaired)
+
+    def test_guard_repairs_duplicate_sentences_without_retry(self):
+        prompt = "产品：智能门锁；卖点：指纹解锁、密码开锁、防撬报警；时长：30秒"
+        calls = 0
+
+        def generate(_):
+            nonlocal calls
+            calls += 1
+            return (
+                "今天聊聊智能门锁。这款智能门锁主打指纹解锁。"
+                "还有密码开锁、防撬报警，用着很省心。出门怎么判断？"
+                "这款智能门锁主打指纹解锁。还有密码开锁、防撬报警，用着很省心。"
+                "想要的扣1！"
+            )
+
+        text, meta = generate_guarded(generate, prompt, max_attempts=2)
+        self.assertEqual(calls, 1)
+        self.assertEqual(meta["attempts"], 1)
+        self.assertTrue(meta["repaired"])
+        self.assertTrue(any(
+            item["reason"] == "duplicate_sentence"
+            for item in meta["global_violations"]
+        ))
+        self.assertEqual(text.count("这款智能门锁主打指纹解锁"), 1)
+
     def test_guard_rejects_truncated_selling_point_number(self):
         prompt = "产品：充电宝；卖点：20000mAh、快充、轻便；时长：30秒"
         outputs = iter([

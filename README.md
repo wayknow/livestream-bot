@@ -4,7 +4,7 @@
 
 **硬件要求**：24GB Mac Mini（Apple Silicon）<br>
 **正式评估**：Qwen2.5 六个模型 + Qwen3.5-4B/9B；当前协议 v3.2<br>
-**当前最好**：`Qwen3.5-4B + SFT-v4 + guard-r1.2` **8/8**（v3.2，seed 0，幻觉 0）；旧 benchmark 单条 30/30，冻结未见集单条 39/40；时长串档、库存漏报、价格槽位混淆、无优惠促销四类问题均为 0。SFT-v5/v6/v6.1/v6.2/v6.2.1 均未通过替换门槛；v6.2 的接地数据把越界痛点降到 0，未见集单条 33/40
+**当前最好**：`Qwen3.5-4B + SFT-v4 + guard-r1.2.1` **8/8**（v3.2，seed 0，幻觉 0）；旧 benchmark 单条 30/30，冻结未见集单条 40/40；seed 1/2 为旧集 29/30、未见集 38/40。时长串档、库存漏报、价格槽位混淆、无优惠促销四类问题均为 0。SFT-v5/v6/v6.1/v6.2/v6.2.1 均未通过替换门槛；v6.2 的接地数据把越界痛点降到 0，未见集单条 33/40
 
 > **审计说明**：旧版“KTO 8/8 指标达标”的结论已撤销。旧 KTO/IPO 权重与基座逐元素一致，旧评估数字由多次报告拼接而成。v3.2 又修正了 `现货/手慢无/断货/限时福利` 等泛化事实 claim 的漏检，因此早期的 0 幻觉数字不能直接引用。当前结论只来自同一 benchmark、同一 prompt 版本、同一生成参数的报告。最新结果见 [V62_RESULTS.md](eval_results/V62_RESULTS.md)，SFT-v4 历史结果见 [V3_SFT_V4_RESULTS.md](eval_results/V3_SFT_V4_RESULTS.md)。
 
@@ -18,7 +18,7 @@
 | DPO 3B LoRA | ✅ | 已训练并融合；v2 4/9，幻觉率 0.036 为全组最低 |
 | KTO 3B | ✅ | 已用 TRL 重训并融合；v2 4/9 |
 | IPO 3B | ✅ | 已用 TRL 重训并融合；v2 4/9 |
-| Qwen3.5-4B | ✅ | v3.2 基线 7/8；SFT-v4 + guard-r1.2 旧集 30/30、未见集 39/40；SFT-v5/v6/v6.1/v6.2/v6.2.1 未通过替换门槛 |
+| Qwen3.5-4B | ✅ | v3.2 基线 7/8；SFT-v4 + guard-r1.2.1 seed 0 旧集 30/30、未见集 40/40，seed 1/2 未见集 38/40；SFT-v5/v6/v6.1/v6.2/v6.2.1 未通过替换门槛 |
 | Qwen3.5-9B | ✅ | v3.2 基线 7/8；旧 guard 后幻觉 0，但情绪 2.490，仍 7/8 |
 | 统一评估 v3.2 | ✅ | 泛化库存/促销 claim + 事实护栏 + 95% CI + 单条达标率 + 多样性诊断 |
 
@@ -169,6 +169,8 @@ python scripts/rescore_v32.py
 | **Qwen3.5-4B SFT-v4 s0** | **8/8** | **0.987 ✅** | **0.044 ✅** | seed 1 幻觉 0.033；模板化仍重 |
 | **Qwen3.5-4B SFT-v4 + guard-r1 s0** | **8/8** | **0.978 ✅** | **0.000 ✅** | 单条 30/30；重复检测有回放验证，本轮未触发 |
 | **Qwen3.5-4B SFT-v4 + guard-r1.2 s0** | **8/8** | **0.987 ✅** | **0.000 ✅** | 旧集单条 30/30、未见集 39/40；四类事实问题 0 |
+| **Qwen3.5-4B SFT-v4 + guard-r1.2.1 s0** | **8/8** | **0.987 ✅** | **0.000 ✅** | 旧集 30/30、未见集 40/40；重复长句去重；三组 seed 事实审计均为 0 |
+| Qwen3.5-4B SFT-v4 + guard-r1.2.1 s1/s2 | 8/8 | 0.975–0.987 ✅ | 0.000 ✅ | 旧集 29/30、未见集 38/40；失败仅为互动/口语下限 |
 | SFT-v6.1-600 + guard-r1.1 s0 | 8/8 | 0.928 ✅ | 0.000 ✅ | 单条 19/30；模板显著下降但稳定性回退 |
 | SFT-v6.2-600 + guard-r1.1 s0 | 8/8 | 0.962 ✅ | 0.000 ✅ | 接地数据，越界 0；旧集单条 19/30、未见集 33/40 |
 | SFT-v6.2.1-600 + guard-r1.1 s0 | 8/8 | 0.921 ✅ | 0.000 ✅ | 稳定卖点句；旧集单条 25/30、未见集 29/40 |
@@ -177,7 +179,7 @@ python scripts/rescore_v32.py
 | Qwen3.5-9B base + guard | 7/8 | 0.759 ✅ | 0.000 ✅ | 幻觉解决，但情绪 2.490、输出过长 |
 | Qwen2.5 六个模型 | 4/8 | — | — | 历史 v2/v3 结果，未按 v3.2 重跑 |
 
-详细数字、护栏触发次数、450-token 实验和 caveat 见 [eval_results/V32_RESULTS.md](eval_results/V32_RESULTS.md)。未见产品与 SFT-v5 结果见 [eval_results/UNSEEN_RESULTS.md](eval_results/UNSEEN_RESULTS.md)，SFT-v6/v6.1 见 [eval_results/V61_RESULTS.md](eval_results/V61_RESULTS.md)。结论：**SFT-v4 + guard-r1.2 仍是当前方案；旧集 30/30、未见集 39/40，四类事实问题为 0。SFT-v6.2 把越界痛点降到 0、相似度降到 0.283，但单条仍不及 v4；v6.2.1 在 r1.2 下旧集 20/30、未见集 30/40。两版暂不替换。**
+详细数字、护栏触发次数、450-token 实验和 caveat 见 [eval_results/V32_RESULTS.md](eval_results/V32_RESULTS.md)。未见产品与 SFT-v5 结果见 [eval_results/UNSEEN_RESULTS.md](eval_results/UNSEEN_RESULTS.md)，SFT-v6/v6.1 见 [eval_results/V61_RESULTS.md](eval_results/V61_RESULTS.md)。结论：**SFT-v4 + guard-r1.2.1 仍是当前方案；seed 0 旧集 30/30、未见集 40/40，seed 1/2 未见集 38/40，三组 seed 四类事实问题均为 0。自动指标已稳定，后续重点转人工粗看中的模板感和产品贴合。SFT-v6.2/v6.2.1 暂不替换。**
 
 ## 文档
 

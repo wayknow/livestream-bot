@@ -14,7 +14,7 @@ from eval_pipeline import (
     verify_claims,
 )
 
-GUARD_PROMPT_VERSION = "livestream-v3.2-guard-r1.2"
+GUARD_PROMPT_VERSION = "livestream-v3.2-guard-r1.2.1"
 
 GUARD_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 
@@ -163,6 +163,11 @@ def _global_violations(text: str, facts: Dict) -> List[Dict]:
             "surface": f"缺少库存{stock}{unit}",
             "reason": "stock_omitted",
         })
+    for duplicate in _duplicate_sentences(text):
+        violations.append({
+            "surface": duplicate,
+            "reason": "duplicate_sentence",
+        })
     return violations
 
 
@@ -208,6 +213,43 @@ def find_repetition(text: str) -> Dict | None:
         "start": offsets[match.start()],
         "end": offsets[match.end() - 1] + 1,
     }
+
+
+def _normalized_sentence_key(sentence: str) -> str:
+    return re.sub(r"[，。！？!?；：、,.!?;:\s]", "", sentence)
+
+
+def _duplicate_sentences(text: str, min_chars: int = 8) -> List[str]:
+    """Find exact long sentences repeated after their first occurrence."""
+    seen = set()
+    duplicates = []
+    for match in re.finditer(r"[^。！？!?\n]+[。！？!?]?", text):
+        sentence = match.group(0).strip()
+        key = _normalized_sentence_key(sentence)
+        if len(key) < min_chars:
+            continue
+        if key in seen:
+            duplicates.append(sentence)
+        else:
+            seen.add(key)
+    return duplicates
+
+
+def _dedupe_repeated_sentences(text: str, min_chars: int = 8) -> Tuple[str, List[str]]:
+    """Keep the first occurrence of each long sentence and drop later copies."""
+    seen = set()
+    kept = []
+    duplicates = []
+    for match in re.finditer(r"[^。！？!?\n]+[。！？!?]?", text):
+        sentence = match.group(0)
+        key = _normalized_sentence_key(sentence)
+        if len(key) >= min_chars and key in seen:
+            duplicates.append(sentence.strip())
+            continue
+        if len(key) >= min_chars:
+            seen.add(key)
+        kept.append(sentence)
+    return "".join(kept).strip(), duplicates
 
 
 def _fallback_output(facts: Dict) -> str:
@@ -258,6 +300,7 @@ def repair_output(text: str, facts: Dict) -> str:
     repetition = find_repetition(repaired)
     if repetition:
         repaired = _complete_sentence_prefix(repaired[: repetition["start"]].strip())
+    repaired, _ = _dedupe_repeated_sentences(repaired)
     product = facts.get("product") or "这款产品"
     has_selling_evidence = any(
         _match_selling_point(str(item), repaired)
@@ -300,6 +343,7 @@ def feedback_prompt(
         "stock_omitted": "缺少事实卡要求的库存表达",
         "price_spec_slot_confusion": "价格标签后接了规格或库存单位",
         "promotion_not_provided": "事实卡未提供优惠，却出现促销表达",
+        "duplicate_sentence": "同一长句或整块内容重复出现",
     }
     grouped: Dict[str, List[str]] = {}
     for claim in claims:
@@ -342,11 +386,13 @@ def generate_guarded(
         last_global = _global_violations(last_output, facts)
         last_repetition = find_repetition(last_output)
         repetition_detected = repetition_detected or bool(last_repetition)
-        # Stock omission is deterministic to repair (insert one sentence) and
-        # does not justify regenerating the whole script. Only rewrite-level
-        # problems (duration/slot/promo/claims/repetition) trigger a retry.
+        # Stock omission and duplicate long sentences are deterministic to
+        # repair locally and do not justify regenerating the whole script.
+        # Only rewrite-level problems (duration/slot/promo/claims/repetition)
+        # trigger a retry.
+        repair_only = {"stock_omitted", "duplicate_sentence"}
         retry_global = [
-            item for item in last_global if item["reason"] != "stock_omitted"
+            item for item in last_global if item["reason"] not in repair_only
         ]
         if not last_claims and not retry_global and not last_repetition:
             if not last_global:
