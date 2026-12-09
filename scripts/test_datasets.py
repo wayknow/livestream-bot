@@ -13,7 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from eval_pipeline import TARGETS, LiveStreamEvaluator, _target_passes, parse_prompt_facts  # noqa: E402
-from build_sft_v6_1 import BANNED_SNIPPETS, quality_failures, split_sentences  # noqa: E402
+from build_sft_v6_1 import BANNED_SNIPPETS, split_sentences  # noqa: E402
+from build_sft_v6_1 import quality_failures as quality_failures_v61  # noqa: E402
+from build_sft_v6_2 import groundedness_violations, quality_failures as quality_failures_v62  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,11 +141,52 @@ class DatasetTests(unittest.TestCase):
                 failed = [key for key in TARGETS if not _target_passes(key, metrics[key])]
                 self.assertFalse(failed, f"{filename} reference failed: {failed}")
                 if row["meta"]["source"] == "generated":
-                    strict_failed = quality_failures(
+                    strict_failed = quality_failures_v61(
                         evaluator, prompt, output, facts, row["meta"]["structure"]
                     )
                     self.assertFalse(strict_failed, f"{filename} strict gate failed: {strict_failed}")
 
+
+    def test_grounded_v6_2_datasets_pass_quality_gate(self):
+        for dataset in ("sft_v6_2", "sft_v6_2_1"):
+            metadata = json.loads((ROOT / "data" / dataset / "metadata.json").read_text(encoding="utf-8"))
+            self.assertEqual(metadata["train"]["written"], 600)
+            self.assertEqual(metadata["valid"]["written"], 120)
+            self.assertEqual(metadata["train"]["prompt_unique_ratio"], 1.0)
+            self.assertEqual(metadata["valid"]["prompt_unique_ratio"], 1.0)
+            self.assertEqual(metadata["train"]["output_unique_ratio"], 1.0)
+            self.assertEqual(metadata["valid"]["output_unique_ratio"], 1.0)
+            self.assertFalse(metadata["unseen_benchmark_overlap"])
+            self.assertFalse(set(metadata["train_products"]) & set(metadata["valid_products"]))
+            self.assertEqual(metadata["template_gate_failures"], {"train": [], "valid": []})
+            self.assertEqual(metadata["grounding"]["generated_violations"], 0)
+
+            evaluator = LiveStreamEvaluator()
+            generated_structures = set()
+            for split in ("train", "valid"):
+                for row in load_jsonl(ROOT / "data" / dataset / f"{split}.jsonl"):
+                    prompt = row["messages"][1]["content"]
+                    output = row["messages"][2]["content"]
+                    facts = parse_prompt_facts(prompt)
+                    metrics = evaluator.evaluate_single(output, prompt, facts=facts)
+                    failed = [key for key in TARGETS if not _target_passes(key, metrics[key])]
+                    self.assertFalse(failed, f"{dataset}/{split} reference failed: {failed}")
+                    if row["meta"]["source"] != "generated":
+                        continue
+                    duration = facts["duration"]
+                    structure = row["meta"]["structure"]
+                    generated_structures.add(structure)
+                    self.assertIn(structure, metadata["duration_structures"][duration])
+                    self.assertEqual(row["meta"]["duration"], duration)
+                    self.assertEqual(groundedness_violations(prompt, output), [])
+                    if dataset == "sft_v6_2_1":
+                        self.assertFalse(
+                            quality_failures_v62(evaluator, prompt, output, facts, structure),
+                            f"{dataset}/{split} strict gate failed",
+                        )
+                    for point in facts["selling_points"]:
+                        self.assertIn(point, output)
+            self.assertEqual(generated_structures, set(metadata["structures"]))
 
 if __name__ == "__main__":
     unittest.main()
