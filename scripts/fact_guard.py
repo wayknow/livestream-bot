@@ -14,7 +14,7 @@ from eval_pipeline import (
     verify_claims,
 )
 
-GUARD_PROMPT_VERSION = "livestream-v3.2-guard-r1.1"
+GUARD_PROMPT_VERSION = "livestream-v3.2-guard-r1.2"
 
 GUARD_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 
@@ -28,6 +28,10 @@ GUARD_SYSTEM_PROMPT = SYSTEM_PROMPT + """
 7. 只允许使用事实卡中的卖点，不要新增产品功效。
 8. 宁可少说，也不要补一个事实卡里没有的数字、库存或优惠。
 9. 禁止连续重复同一短语或句子；同一个卖点讲一遍即可，整段话术要短而完整。
+10. 口播时长必须与事实卡一致：事实卡写“1分钟”时不得说“30秒/三十秒”；写“30秒”时不得说“1分钟/一分钟”；写“2分钟”时不得说成其他档位。
+11. 事实卡提供了库存时，行动指令前必须说出该库存；例如“最后10单”。
+12. 价格标签（到手/直播价/原价/价格）后面只能接金额，不得接“30天/5种/30件”等规格或库存单位。
+13. 优惠未提供时，禁止“活动/福利”等泛化促销表达。
 """
 
 
@@ -78,6 +82,88 @@ def build_guarded_user_prompt(prompt: str, facts: Dict | None = None) -> str:
 - 不要连续重复同一短语或句式；卖点讲一遍就够。
 
 请生成一段自然、口语化的直播话术。"""
+
+
+DURATION_PATTERNS = {
+    "30秒": re.compile(r"30\s*秒|三十秒"),
+    "1分钟": re.compile(r"1\s*分钟|一分钟|60\s*秒|六十秒"),
+    "2分钟": re.compile(r"2\s*分钟|两分钟|120\s*秒"),
+}
+
+SLOT_CONFUSION_RE = re.compile(
+    r"(?:到手|直播价|原价|价格|售价|直播间)\s*[：:]?\s*\d+(?:\.\d+)?\s*"
+    r"(?:天|小时|分钟|秒|种|档|层|倍|件|个|盒|瓶|台|袋|支|条|张|包|抽|双|只|根|罐|杯|份|箱|提|片|粒|颗)"
+)
+
+PROMOTION_WORDS_RE = re.compile(
+    r"活动|福利|优惠|限时|折扣|半价|赠品|秒杀|倒计时|恢复原价|买\d+送\d+"
+)
+
+
+def _scrub_selling_points(text: str, facts: Dict) -> str:
+    scrubbed = text
+    for item in [facts.get("product") or ""] + list(facts.get("selling_points") or []):
+        if item:
+            scrubbed = scrubbed.replace(str(item), "")
+    return scrubbed
+
+
+def _wrong_duration(text: str, facts: Dict) -> str | None:
+    expected = facts.get("duration")
+    if expected not in DURATION_PATTERNS:
+        return None
+    scrubbed = _scrub_selling_points(text, facts)
+    for duration, pattern in DURATION_PATTERNS.items():
+        if duration != expected and pattern.search(scrubbed):
+            return duration
+    return None
+
+
+def _has_stock_expression(text: str, facts: Dict) -> bool:
+    stock = facts.get("stock")
+    if stock is None:
+        return True
+    return bool(re.search(rf"(?:最后|仅剩|只剩|还剩|库存|限量)[^。！？]{{0,4}}{stock}", text))
+
+
+def _slot_confusion(text: str) -> str | None:
+    match = SLOT_CONFUSION_RE.search(text)
+    return match.group(0) if match else None
+
+
+def _promotion_hallucination(text: str, facts: Dict) -> str | None:
+    if facts.get("promotion"):
+        return None
+    match = PROMOTION_WORDS_RE.search(text)
+    return match.group(0) if match else None
+
+
+def _sentence_violations(text: str, facts: Dict) -> List[Dict]:
+    """Constraints that can be fixed by deleting a sentence."""
+    violations: List[Dict] = []
+    wrong = _wrong_duration(text, facts)
+    if wrong:
+        violations.append({"surface": wrong, "reason": "duration_mismatch"})
+    slot = _slot_confusion(text)
+    if slot:
+        violations.append({"surface": slot, "reason": "price_spec_slot_confusion"})
+    promo = _promotion_hallucination(text, facts)
+    if promo:
+        violations.append({"surface": promo, "reason": "promotion_not_provided"})
+    return violations
+
+
+def _global_violations(text: str, facts: Dict) -> List[Dict]:
+    """Whole-output constraints used for retry and final validation."""
+    violations = _sentence_violations(text, facts)
+    if not _has_stock_expression(text, facts):
+        stock = facts.get("stock")
+        unit = facts.get("stock_unit") or "单"
+        violations.append({
+            "surface": f"缺少库存{stock}{unit}",
+            "reason": "stock_omitted",
+        })
+    return violations
 
 
 def _bad_claims(text: str, facts: Dict) -> List[Dict]:
@@ -162,7 +248,7 @@ def repair_output(text: str, facts: Dict) -> str:
         for piece in pieces:
             if not piece.strip():
                 continue
-            if _bad_claims(piece, facts):
+            if _bad_claims(piece, facts) or _sentence_violations(piece, facts):
                 continue
             safe_pieces.append(piece)
         if safe_pieces:
@@ -184,7 +270,20 @@ def repair_output(text: str, facts: Dict) -> str:
         repaired = f"今天说说{product}。" + repaired
     elif not re.search(STRUCTURE_PATTERNS["行动指令"], repaired):
         repaired += "\n想要的扣1，赶紧下单！"
-    if _bad_claims(repaired, facts) or find_repetition(repaired):
+    if not _has_stock_expression(repaired, facts):
+        stock = facts.get("stock")
+        unit = facts.get("stock_unit") or "单"
+        stock_line = f"最后{stock}{unit}，卖完这一波就停啦。"
+        sentences = re.findall(r"[^。！？!?]+[。！？!?]?", repaired)
+        if sentences and re.search(STRUCTURE_PATTERNS["行动指令"], sentences[-1]):
+            repaired = "".join(sentences[:-1]) + stock_line + sentences[-1]
+        else:
+            repaired = repaired + stock_line + "想要的扣1，赶紧下单！"
+    if (
+        _bad_claims(repaired, facts)
+        or _global_violations(repaired, facts)
+        or find_repetition(repaired)
+    ):
         return _fallback_output(facts)
     return repaired
 
@@ -196,12 +295,19 @@ def feedback_prompt(
 ) -> str:
     claims = list(bad_claims)
     problems: List[str] = []
-    if claims:
-        details = "；".join(
-            f"{claim.get('surface', claim.get('value', ''))}（{claim.get('reason', 'unsupported')}）"
-            for claim in claims
-        )
-        problems.append(f"事实卡中没有依据的表达：{details}")
+    reason_labels = {
+        "duration_mismatch": "口播时长与事实卡不一致",
+        "stock_omitted": "缺少事实卡要求的库存表达",
+        "price_spec_slot_confusion": "价格标签后接了规格或库存单位",
+        "promotion_not_provided": "事实卡未提供优惠，却出现促销表达",
+    }
+    grouped: Dict[str, List[str]] = {}
+    for claim in claims:
+        reason = claim.get("reason", "unsupported")
+        grouped.setdefault(reason, []).append(str(claim.get("surface", claim.get("value", ""))))
+    for reason, surfaces in grouped.items():
+        label = reason_labels.get(reason, "事实卡中没有依据的表达")
+        problems.append(f"{label}：{'；'.join(surfaces)}")
     if repetition:
         problems.append(
             f"连续重复了“{repetition['phrase']}”约 {repetition['count']} 次"
@@ -211,7 +317,7 @@ def feedback_prompt(
 
 【上一版不合格】
 上一版出现了：{details}
-请重写一版：删除无依据的库存、价格、倒计时、优惠或绝对化表达；不要连续复读同一短语或句式，只使用事实卡中明确提供的信息，并保持短而完整。"""
+请重写一版：删除无依据的库存、价格、倒计时、优惠或绝对化表达；口播时长必须与事实卡一致；事实卡给了库存就必须在前文说出；价格标签后只能接金额；没有优惠就不要提活动/福利；不要连续复读同一短语或句式，只使用事实卡中明确提供的信息，并保持短而完整。"""
 
 
 def generate_guarded(
@@ -226,31 +332,45 @@ def generate_guarded(
     attempt_prompt = guarded_prompt
     last_output = ""
     last_claims: List[Dict] = []
+    last_global: List[Dict] = []
     last_repetition: Dict | None = None
     repetition_detected = False
 
     for attempt in range(1, max_attempts + 1):
         last_output = generate_raw(attempt_prompt)
         last_claims = _bad_claims(last_output, facts)
+        last_global = _global_violations(last_output, facts)
         last_repetition = find_repetition(last_output)
         repetition_detected = repetition_detected or bool(last_repetition)
-        if not last_claims and not last_repetition:
-            return last_output, {
-                "attempts": attempt,
-                "repaired": False,
-                "bad_claims": [],
-                "repetition": None,
-                "repetition_detected": repetition_detected,
-                "repaired_repetition": False,
-            }
+        # Stock omission is deterministic to repair (insert one sentence) and
+        # does not justify regenerating the whole script. Only rewrite-level
+        # problems (duration/slot/promo/claims/repetition) trigger a retry.
+        retry_global = [
+            item for item in last_global if item["reason"] != "stock_omitted"
+        ]
+        if not last_claims and not retry_global and not last_repetition:
+            if not last_global:
+                return last_output, {
+                    "attempts": attempt,
+                    "repaired": False,
+                    "bad_claims": [],
+                    "global_violations": [],
+                    "repetition": None,
+                    "repetition_detected": repetition_detected,
+                    "repaired_repetition": False,
+                }
+            break
         if attempt < max_attempts:
-            attempt_prompt = feedback_prompt(guarded_prompt, last_claims, last_repetition)
+            attempt_prompt = feedback_prompt(
+                guarded_prompt, last_claims + retry_global, last_repetition
+            )
 
     repaired = repair_output(last_output, facts)
     return repaired, {
-        "attempts": max_attempts,
+        "attempts": attempt,
         "repaired": True,
         "bad_claims": last_claims,
+        "global_violations": last_global,
         "repetition": last_repetition,
         "repetition_detected": repetition_detected,
         "repaired_repetition": bool(last_repetition),

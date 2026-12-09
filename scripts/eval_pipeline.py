@@ -516,7 +516,7 @@ def _is_interaction_number(text: str, start: int, end: int, number: str, unit: s
     context = text[max(0, start - 8):min(len(text), end + 8)]
 
     # "扣1" / "刷个1" are interaction cues even when a price word is nearby.
-    if re.search(r"(?:扣|刷|打|听懂|想要|公屏|评论区)[^，。！？!?]{0,4}$", prefix):
+    if re.search(r"(?:扣|刷个|打想要|听懂|想要|公屏|评论区)[^，。！？!?]{0,4}$", prefix):
         return True
     if unit in STOCK_UNITS and STOCK_CONTEXT.search(context):
         return False

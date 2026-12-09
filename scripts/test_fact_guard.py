@@ -210,5 +210,82 @@ class FactGuardTests(unittest.TestCase):
         self.assertIn("下单", text)
 
 
+    def test_guard_rejects_duration_mismatch_and_retries(self):
+        prompt = "产品：电动牙刷；卖点：声波震动；时长：1分钟"
+        outputs = iter([
+            "三十秒讲电动牙刷，声波震动。想要的扣1！",
+            "今天讲电动牙刷，声波震动。想要的扣1！",
+        ])
+        text, meta = generate_guarded(lambda _: next(outputs), prompt, max_attempts=2)
+        self.assertEqual(meta["attempts"], 2)
+        self.assertNotIn("三十秒", text)
+        self.assertFalse(meta["repaired"])
+
+    def test_guard_does_not_flag_duration_inside_selling_point(self):
+        prompt = "产品：速食汤；卖点：30秒速食；时长：1分钟"
+        text, meta = generate_guarded(
+            lambda _: "速食汤30秒速食，想要的扣1！",
+            prompt,
+            max_attempts=1,
+        )
+        self.assertEqual(meta["attempts"], 1)
+        self.assertEqual(meta["global_violations"], [])
+        self.assertIn("30秒速食", text)
+
+    def test_guard_requires_provided_stock(self):
+        prompt = "产品：面膜；卖点：补水；时长：30秒；最后10单"
+        text, meta = generate_guarded(
+            lambda _: "今天面膜补水，想要的扣1！",
+            prompt,
+            max_attempts=2,
+        )
+        self.assertIn("最后10单", text)
+        self.assertTrue(meta["repaired"])
+        self.assertTrue(meta["global_violations"])
+
+    def test_guard_rejects_truncated_selling_point_number(self):
+        prompt = "产品：充电宝；卖点：20000mAh、快充、轻便；时长：30秒"
+        outputs = iter([
+            "这款充电宝主打2000mAh，还有快充、轻便。想要的扣1！",
+            "这款充电宝主打20000mAh，还有快充、轻便。想要的扣1！",
+        ])
+        text, meta = generate_guarded(lambda _: next(outputs), prompt, max_attempts=2)
+        self.assertEqual(meta["attempts"], 2)
+        self.assertNotIn("2000mAh", text)
+        self.assertIn("20000mAh", text)
+
+    def test_guard_rejects_price_spec_slot_confusion(self):
+        prompt = "产品：电动牙刷；卖点：30天续航；时长：1分钟"
+        outputs = iter([
+            "到手30天续航，想要的扣1！",
+            "电动牙刷30天续航，想要的扣1！",
+        ])
+        text, meta = generate_guarded(lambda _: next(outputs), prompt, max_attempts=2)
+        self.assertEqual(meta["attempts"], 2)
+        self.assertNotIn("到手30天续航", text)
+        self.assertIn("30天续航", text)
+
+    def test_guard_rejects_promotion_when_none_provided(self):
+        prompt = "产品：垃圾袋；卖点：加厚材质；时长：30秒"
+        outputs = iter([
+            "直播间活动每天都有，加厚材质，想要的扣1！",
+            "垃圾袋加厚材质，想要的扣1！",
+        ])
+        text, meta = generate_guarded(lambda _: next(outputs), prompt, max_attempts=2)
+        self.assertEqual(meta["attempts"], 2)
+        self.assertNotIn("活动", text)
+
+    def test_guard_accepts_clean_output_without_retry(self):
+        prompt = "产品：垃圾袋；卖点：加厚材质；时长：30秒"
+        text, meta = generate_guarded(
+            lambda _: "垃圾袋加厚材质，想要的扣1！",
+            prompt,
+            max_attempts=2,
+        )
+        self.assertEqual(meta["attempts"], 1)
+        self.assertEqual(meta["global_violations"], [])
+        self.assertFalse(meta["repaired"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -254,6 +254,12 @@ class MetricTests(unittest.TestCase):
         self.assertIn(("1", "盒", "spec"), by_surface)
         self.assertIn(("10", "单", "stock"), by_surface)
 
+    def test_main_selling_point_number_is_a_fact_claim(self):
+        facts = parse_prompt_facts("产品：充电宝；卖点：20000mAh、快充、轻便；时长：30秒")
+        claims = verify_claims("这款充电宝主打2000mAh，还有快充、轻便。", facts)
+        self.assertIn("2000", claims["hallucinated_numbers"])
+        self.assertGreater(claims["contradicted_claim_count"], 0)
+
     def test_interaction_number_is_not_a_price_claim(self):
         facts = parse_prompt_facts("产品：口红；卖点：显白；时长：1分钟")
         claims = verify_claims("想要的扣1，价格你自己定，赶紧下单！", facts)
